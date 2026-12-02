@@ -15,8 +15,13 @@
  */
 package com.kgurgul.cpuinfo.features.information.storage
 
+import com.kgurgul.cpuinfo.domain.model.StorageItem
+import com.kgurgul.cpuinfo.domain.model.TextResource
+import com.kgurgul.cpuinfo.shared.Res
+import com.kgurgul.cpuinfo.shared.ic_hard_drive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class StorageUsageFormatTest {
 
@@ -41,4 +46,27 @@ class StorageUsageFormatTest {
         assertEquals(">99%", formatUsedPercent(used = 996, total = 1_000))
         assertEquals(">99%", formatUsedPercent(used = Long.MAX_VALUE - 1, total = Long.MAX_VALUE))
     }
+
+    @Test
+    fun calculatesUsedFraction() {
+        assertEquals(0.25f, storageItem(total = 1_000, used = 250).usedFraction())
+        assertEquals(0f, storageItem(total = 1_000, used = 0).usedFraction())
+        assertEquals(1f, storageItem(total = 1_000, used = 1_000).usedFraction())
+    }
+
+    @Test
+    fun returnsNoUsedFractionWhenUsageIsUnknown() {
+        assertNull(storageItem(total = -1, used = -1).usedFraction())
+        assertNull(storageItem(total = 1_000, used = -1).usedFraction())
+        assertNull(storageItem(total = 1_000, used = 1_001).usedFraction())
+    }
+
+    private fun storageItem(total: Long, used: Long) =
+        StorageItem(
+            id = "0",
+            label = TextResource.Text("Internal"),
+            iconDrawable = Res.drawable.ic_hard_drive,
+            storageTotal = total,
+            storageUsed = used,
+        )
 }

@@ -23,6 +23,8 @@ data class StorageItem(
     val iconDrawable: DrawableResource,
     val storageTotal: Long,
     val storageUsed: Long,
+    /** Optional secondary information about the volume, e.g. its file system and mount point. */
+    val details: String? = null,
 ) {
     val storageAvailable: Long?
         get() =

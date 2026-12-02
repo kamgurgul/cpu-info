@@ -76,6 +76,9 @@
     <string name="browser_storage_quota">Cuota de almacenamiento estimada para este sitio</string>
     <string name="storage_usage_summary">En uso: %1$s de %2$s (%3$s)\nDisponible: %4$s</string>
     <string name="storage_usage_unavailable">No hay información sobre el uso del almacenamiento</string>
+    <string name="storage_used">En uso</string>
+    <string name="storage_available">Disponible</string>
+    <string name="storage_total">Total</string>
 
     <!--Screen-->
     <string name="screen_class">Clase de pantalla</string>

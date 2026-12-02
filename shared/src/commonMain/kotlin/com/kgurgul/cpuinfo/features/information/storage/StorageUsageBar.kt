@@ -63,13 +63,14 @@ fun StorageUsageBar(
                 Utils.humanReadableByteCount(available),
             )
         }
-    val progress =
-        if (available == null) 0f
-        else (storageItem.storageUsed.toDouble() / storageItem.storageTotal).toFloat()
+    val label =
+        listOfNotNull(title, storageItem.details?.trim(), summary)
+            .filter { it.isNotEmpty() }
+            .joinToString(separator = "\n")
     CpuProgressBar(
-        progress = progress,
+        progress = storageItem.usedFraction() ?: 0f,
         modifier = modifier,
-        label = if (title.isEmpty()) summary else "$title\n$summary",
+        label = label,
         prefixImageRes = storageItem.iconDrawable,
         textColor = textColor,
         progressColor = progressColor,

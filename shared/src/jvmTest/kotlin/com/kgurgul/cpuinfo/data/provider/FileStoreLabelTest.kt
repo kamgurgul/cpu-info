@@ -23,7 +23,7 @@ class FileStoreLabelTest {
     @Test
     fun skipsNameWhenItDuplicatesLabel() {
         assertEquals(
-            "Hardware\napfs • /System/Volumes/Hardware",
+            FileStoreLabel(title = "Hardware", details = "apfs • /System/Volumes/Hardware"),
             fileStoreLabel(
                 label = "Hardware",
                 name = "Hardware",
@@ -36,7 +36,7 @@ class FileStoreLabelTest {
     @Test
     fun keepsNameWhenItDiffersFromLabel() {
         assertEquals(
-            "Windows\nLocal Disk (C:) • NTFS • C:\\",
+            FileStoreLabel(title = "Windows", details = "Local Disk (C:) • NTFS • C:\\"),
             fileStoreLabel(
                 label = "Windows",
                 name = "Local Disk (C:)",
@@ -49,11 +49,11 @@ class FileStoreLabelTest {
     @Test
     fun fallsBackToNameAndSkipsBlankOrRepeatedDetails() {
         assertEquals(
-            "/\next4",
+            FileStoreLabel(title = "/", details = "ext4"),
             fileStoreLabel(label = " ", name = "/", type = "ext4", mount = "/"),
         )
         assertEquals(
-            "tmpfs • /run",
+            FileStoreLabel(title = "tmpfs • /run", details = null),
             fileStoreLabel(label = null, name = null, type = "tmpfs", mount = "/run"),
         )
     }

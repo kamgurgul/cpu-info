@@ -73,6 +73,9 @@
     <string name="browser_storage_quota">Geschätztes Speicherlimit für diese Website</string>
     <string name="storage_usage_summary">%1$s von %2$s belegt (%3$s)\n%4$s verfügbar</string>
     <string name="storage_usage_unavailable">Keine Angaben zur Speicherbelegung verfügbar</string>
+    <string name="storage_used">Belegt</string>
+    <string name="storage_available">Verfügbar</string>
+    <string name="storage_total">Gesamt</string>
 
     <string name="screen_class">Bildschirmklasse</string>
     <string name="small">Klein</string>

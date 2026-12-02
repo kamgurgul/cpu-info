@@ -16,13 +16,19 @@
 package com.kgurgul.cpuinfo.features.information.storage
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,17 +62,34 @@ fun StorageInfoScreen(uiState: StorageInfoViewModel.UiState) {
         modifier = Modifier.fillMaxSize(),
     ) {
         val listState = rememberLazyListState()
-        LazyColumn(
-            contentPadding = contentPaddingWithNavigationBar(spacingSmall),
-            verticalArrangement = Arrangement.spacedBy(spacingSmall),
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(uiState.storageItems, key = { it.id }) { storageItem ->
-                StorageUsageBar(
-                    storageItem = storageItem,
-                    progressHeight = 32.dp,
-                )
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            // Cards are laid out in rows, so cards in one row can share the height of the tallest
+            // one. The row width is reduced by the horizontal content padding on both sides.
+            val rowWidth = maxWidth - spacingSmall * 2
+            val columns =
+                ((rowWidth + spacingSmall) / (minCardWidth + spacingSmall)).toInt().coerceAtLeast(1)
+            val rows =
+                remember(uiState.storageItems, columns) { uiState.storageItems.chunked(columns) }
+            LazyColumn(
+                contentPadding = contentPaddingWithNavigationBar(spacingSmall),
+                verticalArrangement = Arrangement.spacedBy(spacingSmall),
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(rows, key = { row -> row.joinToString(separator = "|") { it.id } }) { row ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacingSmall),
+                        modifier = Modifier.height(IntrinsicSize.Max),
+                    ) {
+                        row.forEach { storageItem ->
+                            StorageUsageCard(
+                                storageItem = storageItem,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                        repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                    }
+                }
             }
         }
         VerticalScrollbar(
@@ -75,6 +98,8 @@ fun StorageInfoScreen(uiState: StorageInfoViewModel.UiState) {
         )
     }
 }
+
+private val minCardWidth = 320.dp
 
 @Composable expect fun registerStorageMountingListener(onRefresh: () -> Unit)
 
@@ -93,6 +118,7 @@ fun StorageInfoScreenPreview() {
                                 iconDrawable = Res.drawable.baseline_folder_special_24,
                                 storageTotal = 100,
                                 storageUsed = 50,
+                                details = "apfs • /",
                             )
                         )
                 )
