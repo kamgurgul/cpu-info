@@ -11,11 +11,14 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
-      - name: set up JDK 18
+      - name: set up JDK 18 and 21
         uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 18
+          # Last one is the default; 21 is the desktop packaging toolchain (AppCDS)
+          java-version: |
+            21
+            18
           cache: gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -29,11 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: set up JDK 18
+      - name: set up JDK 18 and 21
         uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 18
+          # Last one is the default; 21 is the desktop packaging toolchain (AppCDS)
+          java-version: |
+            21
+            18
           cache: gradle
 
       - name: Setup Gradle

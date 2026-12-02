@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -21,13 +22,12 @@ compose.desktop {
         mainClass = "com.kgurgul.cpuinfo.MainKt"
         // Use full JDK with jmods (required by ProGuard and jpackage), independent of Gradle JDK.
         // Android Studio's bundled JBR doesn't ship jmods, which breaks release builds.
-        javaHome = javaToolchains
-            .launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-            .get()
-            .metadata
-            .installationPath
-            .asFile
-            .absolutePath
+        // JDK 21+ is required by AotMode.AppCdsPrebuild. Resolved leniently so builds that don't
+        // package the desktop app (e.g. F-Droid on JDK 17) still configure. Packaging without
+        // JDK 21 fails in the checkRuntime task.
+        runCatching {
+            javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }.get()
+        }.onSuccess { javaHome = it.metadata.installationPath.asFile.absolutePath }
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Pkg, TargetFormat.Msi, TargetFormat.Deb)
@@ -73,11 +73,17 @@ compose.desktop {
             }
         }
 
-        buildTypes.release.proguard {
-            isEnabled = true
-            optimize = true
-            obfuscate = true
-            configurationFiles.from("rules.pro")
+        buildTypes.release {
+            proguard {
+                isEnabled = true
+                optimize = true
+                obfuscate = true
+                configurationFiles.from("rules.pro")
+            }
+            // Faster startup with an AppCDS archive created by a training run during packaging
+            aot {
+                mode = AotMode.AppCdsPrebuild
+            }
         }
     }
 }

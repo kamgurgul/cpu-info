@@ -20,8 +20,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -51,6 +52,10 @@ import com.kgurgul.cpuinfo.shared.search_clear
 import com.kgurgul.cpuinfo.shared.search_close
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * @param searchQuery initial query. Afterwards the field owns its text and reports every change via
+ *   [onSearchQueryChanged].
+ */
 @Composable
 fun CpuSearchTextField(
     searchQuery: String,
@@ -61,10 +66,12 @@ fun CpuSearchTextField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val searchState = rememberObservedTextFieldState(searchQuery, onSearchQueryChanged)
 
     val onSearchExplicitlyTriggered = { keyboardController?.hide() }
 
     CpuTextField(
+        state = searchState,
         colors =
             TextFieldDefaults.colors(
                 focusedIndicatorColor = Color.Transparent,
@@ -81,10 +88,11 @@ fun CpuSearchTextField(
             )
         },
         trailingIcon = {
+            val hasQuery = searchState.text.isNotEmpty()
             IconButton(
                 onClick = {
-                    if (searchQuery.isNotEmpty()) {
-                        onSearchQueryChanged("")
+                    if (hasQuery) {
+                        searchState.clearText()
                     } else {
                         onSearchClosed()
                     }
@@ -95,7 +103,7 @@ fun CpuSearchTextField(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription =
-                        if (searchQuery.isNotEmpty()) {
+                        if (hasQuery) {
                             stringResource(Res.string.search_clear)
                         } else {
                             stringResource(Res.string.search_close)
@@ -104,7 +112,7 @@ fun CpuSearchTextField(
                 )
             }
         },
-        onValueChange = { if ("\n" !in it) onSearchQueryChanged(it) },
+        inputTransformation = NoLineBreaksInputTransformation,
         modifier =
             modifier
                 .fillMaxWidth()
@@ -112,7 +120,7 @@ fun CpuSearchTextField(
                 .focusRequester(focusRequester)
                 .onKeyEvent {
                     if (it.key == Key.Enter) {
-                        if (searchQuery.isBlank()) return@onKeyEvent false
+                        if (searchState.text.isBlank()) return@onKeyEvent false
                         onSearchExplicitlyTriggered()
                         true
                     } else {
@@ -121,17 +129,9 @@ fun CpuSearchTextField(
                 }
                 .testTag(ApplicationsScreenTestData.SEARCH_TEST_TAG),
         shape = RoundedCornerShape(32.dp),
-        value = searchQuery,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions =
-            KeyboardActions(
-                onSearch = {
-                    if (searchQuery.isBlank()) return@KeyboardActions
-                    onSearchExplicitlyTriggered()
-                }
-            ),
-        maxLines = 1,
-        singleLine = true,
+        onKeyboardAction = { if (searchState.text.isNotBlank()) onSearchExplicitlyTriggered() },
+        lineLimits = TextFieldLineLimits.SingleLine,
         minHeight = 40.dp,
     )
     LaunchedEffect(Unit) { focusRequester.requestFocus() }

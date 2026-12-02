@@ -63,7 +63,8 @@ object CpuNavigationSuiteScaffoldDefault {
     fun itemColors() =
         NavigationItemColors(
             selectedIconColor = MaterialTheme.colorScheme.onSecondary,
-            selectedTextColor = MaterialTheme.colorScheme.onPrimary,
+            selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onPrimary,
+            selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onPrimary,
             selectedIndicatorColor = MaterialTheme.colorScheme.secondary,
             unselectedIconColor =
                 MaterialTheme.colorScheme.onPrimary.copy(alpha = NOT_SELECTED_ALPHA),

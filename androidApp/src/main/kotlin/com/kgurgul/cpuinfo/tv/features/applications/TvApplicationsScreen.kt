@@ -34,8 +34,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -104,6 +104,8 @@ import com.kgurgul.cpuinfo.tv.ui.components.TvWideButton
 import com.kgurgul.cpuinfo.ui.components.CpuPullToRefreshBox
 import com.kgurgul.cpuinfo.ui.components.CpuSnackbar
 import com.kgurgul.cpuinfo.ui.components.CpuTextField
+import com.kgurgul.cpuinfo.ui.components.NoLineBreaksInputTransformation
+import com.kgurgul.cpuinfo.ui.components.rememberObservedTextFieldState
 import com.kgurgul.cpuinfo.ui.theme.spacingMedium
 import com.kgurgul.cpuinfo.ui.theme.spacingSmall
 import com.kgurgul.cpuinfo.ui.theme.spacingXSmall
@@ -405,6 +407,7 @@ private fun SearchTextField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val searchState = rememberObservedTextFieldState(searchQuery, onSearchQueryChanged)
 
     val onSearchExplicitlyTriggered = {
         keyboardController?.hide()
@@ -412,6 +415,7 @@ private fun SearchTextField(
     }
 
     CpuTextField(
+        state = searchState,
         colors =
             TextFieldDefaults.colors(
                 focusedIndicatorColor = Color.Transparent,
@@ -426,7 +430,7 @@ private fun SearchTextField(
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         },
-        onValueChange = { if ("\n" !in it) onSearchQueryChanged(it) },
+        inputTransformation = NoLineBreaksInputTransformation,
         modifier =
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -434,7 +438,7 @@ private fun SearchTextField(
                 .focusRequester(focusRequester)
                 .onKeyEvent {
                     if (it.key == Key.Enter) {
-                        if (searchQuery.isBlank()) return@onKeyEvent false
+                        if (searchState.text.isBlank()) return@onKeyEvent false
                         onSearchExplicitlyTriggered()
                         true
                     } else {
@@ -443,17 +447,9 @@ private fun SearchTextField(
                 }
                 .testTag(ApplicationsScreenTestData.SEARCH_TEST_TAG),
         shape = RoundedCornerShape(32.dp),
-        value = searchQuery,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions =
-            KeyboardActions(
-                onSearch = {
-                    if (searchQuery.isBlank()) return@KeyboardActions
-                    onSearchExplicitlyTriggered()
-                }
-            ),
-        maxLines = 1,
-        singleLine = true,
+        onKeyboardAction = { if (searchState.text.isNotBlank()) onSearchExplicitlyTriggered() },
+        lineLimits = TextFieldLineLimits.SingleLine,
     )
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }
