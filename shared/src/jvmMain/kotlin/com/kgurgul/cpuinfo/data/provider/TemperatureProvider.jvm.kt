@@ -25,6 +25,7 @@ import com.kgurgul.cpuinfo.utils.round1
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
+import java.io.OutputStream
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -89,7 +90,8 @@ actual class TemperatureProvider actual constructor() : KoinComponent, ITemperat
             } else {
                 try {
                     val process = ProcessBuilder("fltMC").redirectErrorStream(true).start()
-                    process.inputStream.bufferedReader().use { it.readText() }
+                    // Drain the output so the process can't block on a full pipe buffer
+                    process.inputStream.use { it.transferTo(OutputStream.nullOutputStream()) }
                     process.waitFor() == 0
                 } catch (_: Exception) {
                     false

@@ -30,7 +30,7 @@ actual class ScreenDataProvider actual constructor() : IScreenDataProvider, Koin
 
     actual override suspend fun getData(): List<ItemValue> {
         val displays = systemInfo.hardware.displays
-        val displaysEDID = displays.map { it.edid }.joinToString(separator = "\n")
+        val displaysEDID = displays.map { it.displayInfo.edid }.joinToString(separator = "\n")
         return buildList {
             if (displaysEDID.isNotEmpty()) {
                 add(ItemValue.NameResource(Res.string.edid, displaysEDID))

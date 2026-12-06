@@ -68,7 +68,7 @@ fun CpuSearchTextField(
     val keyboardController = LocalSoftwareKeyboardController.current
     val searchState = rememberObservedTextFieldState(searchQuery, onSearchQueryChanged)
 
-    val onSearchExplicitlyTriggered = { keyboardController?.hide() }
+    val onSearchExplicitlyTriggered: () -> Unit = { keyboardController?.hide() }
 
     CpuTextField(
         state = searchState,

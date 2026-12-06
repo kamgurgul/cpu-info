@@ -68,9 +68,14 @@ kotlin {
                 optIn("org.jetbrains.compose.resources.ExperimentalResourceApi")
                 optIn("androidx.compose.material3.ExperimentalMaterial3Api")
                 optIn("androidx.compose.foundation.ExperimentalFoundationApi")
-                optIn("kotlinx.cinterop.ExperimentalForeignApi")
                 optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
-                optIn("kotlin.js.ExperimentalWasmJsInterop")
+            }
+            // Platform-specific markers only resolve in their platform's source sets
+            if (name.startsWith("ios")) {
+                languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+            }
+            if (name.startsWith("wasmJs")) {
+                languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop")
             }
         }
 
@@ -135,8 +140,8 @@ kotlin {
         wasmJsMain {
             dependencies {
                 implementation(libs.kotlinx.browser)
-                implementation(npm("cross-spawn", "7.0.6"))
-                implementation(npm("path-to-regexp", "0.1.12"))
+                npm("cross-spawn", "7.0.6")
+                npm("path-to-regexp", "0.1.12")
             }
         }
 
@@ -166,6 +171,14 @@ kotlin {
                 implementation(libs.androidx.arch.core.testing)
                 implementation(libs.koin.test)
                 implementation(libs.kotlinx.coroutines.test)
+            }
+        }
+
+        getByName("androidDeviceTest") {
+            dependencies {
+                // Explicit framework: kotlin-test's JUnit inference is not reliable for this
+                // compilation, which then fails to resolve kotlin.test.Test from commonTest
+                implementation(kotlin("test-junit"))
             }
         }
     }

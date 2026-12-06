@@ -52,10 +52,9 @@ actual class TemperatureProvider actual constructor() : ITemperatureProvider {
 
     private fun createThermalStateItem(): TemperatureItem {
         val thermalState =
+            // Commonized cinterop enums are `expect` in the shared iosMain metadata compilation,
+            // so `when` needs an `else` branch there; it covers NSProcessInfoThermalStateNominal.
             when (NSProcessInfo.processInfo.thermalState) {
-                NSProcessInfoThermalState.NSProcessInfoThermalStateNominal ->
-                    Res.string.temp_thermal_state_nominal
-
                 NSProcessInfoThermalState.NSProcessInfoThermalStateFair ->
                     Res.string.temp_thermal_state_fair
 
@@ -64,6 +63,8 @@ actual class TemperatureProvider actual constructor() : ITemperatureProvider {
 
                 NSProcessInfoThermalState.NSProcessInfoThermalStateCritical ->
                     Res.string.temp_thermal_state_critical
+
+                else -> Res.string.temp_thermal_state_nominal
             }
         return TemperatureItem(
             id = ID_THERMAL_STATE,
