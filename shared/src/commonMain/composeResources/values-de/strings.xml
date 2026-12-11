@@ -147,7 +147,7 @@
     <string name="battery">Akku</string>
     <string name="wireless">Drahtlos</string>
     <string name="sound_card">Soundkarte</string>
-    <string name="level">Füllstand</string>
+    <string name="level">Ladestand</string>
     <string name="voltage">Spannung</string>
     <string name="temperature">Temperatur</string>
     <string name="capacity">Kapazität</string>
