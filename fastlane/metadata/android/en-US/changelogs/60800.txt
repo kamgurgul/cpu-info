@@ -1,0 +1,5 @@
+* Refresh color scheme, navigation and toolbars
+* Rework storage info: new usage cards, all mounted SD cards and USB drives, more accurate internal storage size
+* Show temperatures from all available thermal sensors
+* Improve German translation
+* Libs update
