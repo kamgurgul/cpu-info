@@ -49,6 +49,7 @@
     <string name="app_uninstall_error">Error al desinstalar la aplicación</string>
     <string name="apps_show_system_apps">Mostrar apps del sistema</string>
     <string name="apps_sort_order">Orden de clasificación</string>
+    <string name="processes_sort_by_memory">Ordenar por uso de memoria</string>
     <string name="apps_open">Abrir</string>
     <string name="apps_settings">Ajustes</string>
     <string name="apps_uninstall">Desinstalar</string>
@@ -76,6 +77,7 @@
     <string name="browser_storage_quota">Cuota de almacenamiento estimada para este sitio</string>
     <string name="storage_usage_summary">En uso: %1$s de %2$s (%3$s)\nDisponible: %4$s</string>
     <string name="storage_usage_unavailable">No hay información sobre el uso del almacenamiento</string>
+    <string name="storage_system">Sistema</string>
     <string name="storage_used">En uso</string>
     <string name="storage_available">Disponible</string>
     <string name="storage_total">Total</string>
@@ -239,6 +241,13 @@
     <string name="no_temp_data_admin_required">La lectura de los sensores de temperatura requiere privilegios de administrador. Por favor, ejecute la aplicación como administrador para acceder a los datos de temperatura.</string>
     <string name="temp_admin_required_snackbar">Por favor, ejecute como administrador para obtener las temperaturas</string>
     <string name="temp_thermal_zone">Zona térmica %1$d</string>
+    <string name="temp_chart">Historial de temperatura</string>
+    <string name="temp_chart_show">Mostrar el gráfico de temperatura</string>
+    <string name="temp_chart_minutes">%1$d min</string>
+    <string name="temp_chart_now">Ahora</string>
+    <string name="floating_monitor_open">Mostrar en una ventana flotante</string>
+    <string name="floating_monitor_cpu_temp">Temperatura de la CPU</string>
+    <string name="floating_monitor_battery_temp">Temperatura de la batería</string>
     <string name="temp_thermal_state">Estado térmico: %1$s</string>
     <string name="temp_thermal_state_nominal">Nominal</string>
     <string name="temp_thermal_state_fair">Aceptable</string>

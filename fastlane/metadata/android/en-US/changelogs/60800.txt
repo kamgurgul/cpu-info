@@ -1,5 +1,7 @@
+* Add optional temperature history graph #510
+* Add floating window with CPU, RAM and temperatures #26
+* Show temperatures from all available thermal sensors #562
+* Rework storage info: system space, all mounted SD cards and USB drives, no duplicated internal storage #76 #623
 * Refresh color scheme, navigation and toolbars
-* Rework storage info: new usage cards, all mounted SD cards and USB drives, more accurate internal storage size
-* Show temperatures from all available thermal sensors
 * Improve German translation
 * Libs update

@@ -40,4 +40,16 @@ class StorageItemTest {
         assertNull(available(100, -1))
         assertNull(available(100, 101))
     }
+
+    @Test
+    fun reportsSystemSpaceOnlyWhenItIsConsistentWithUsage() {
+        val item =
+            StorageItem("0", TextResource.Text("Internal"), Res.drawable.ic_hard_drive, 100, 60)
+
+        assertNull(item.storageSystemUsed)
+        assertNull(item.copy(storageSystem = 0).storageSystemUsed)
+        assertNull(item.copy(storageSystem = -5).storageSystemUsed)
+        assertNull(item.copy(storageSystem = 61).storageSystemUsed)
+        assertEquals(15L, item.copy(storageSystem = 15).storageSystemUsed)
+    }
 }

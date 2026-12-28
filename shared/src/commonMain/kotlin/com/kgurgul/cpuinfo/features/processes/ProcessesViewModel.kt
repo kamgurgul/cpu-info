@@ -31,7 +31,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -54,10 +53,12 @@ class ProcessesViewModel(
         userPreferencesRepository.userPreferencesFlow
             .flatMapLatest { userPreferences ->
                 val isSortAscending = userPreferences.isProcessesSortingAscending
+                val isSortByMemory = userPreferences.isProcessesSortingByMemory
                 combine(
                     processesDataObservable.observe(
                         ProcessesDataObservable.Params(
-                            sortOrder = sortOrderFromBoolean(isSortAscending)
+                            sortOrder = sortOrderFromBoolean(isSortAscending),
+                            sortByMemory = isSortByMemory,
                         )
                     ),
                     debouncedSearchQueryFlow,
@@ -73,21 +74,26 @@ class ProcessesViewModel(
                                 )
                             )
                         }
-                    isSortAscending to filteredProcesses
+                    UiState(
+                        isLoading = false,
+                        processes = filteredProcesses.toImmutableList(),
+                        isSortAscending = isSortAscending,
+                        isSortByMemory = isSortByMemory,
+                    )
                 }
-            }
-            .map {
-                val (isSortAscending, processes) = it
-                UiState(
-                    isLoading = false,
-                    processes = processes.toImmutableList(),
-                    isSortAscending = isSortAscending,
-                )
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
     fun onSortOrderChange(isAscending: Boolean) {
         viewModelScope.launch { userPreferencesRepository.setProcessesSortingOrder(isAscending) }
+    }
+
+    fun onSortByMemoryChange(isByMemory: Boolean) {
+        viewModelScope.launch {
+            // Start from the most useful order: the biggest processes or the alphabetical one
+            userPreferencesRepository.setProcessesSortingOrder(isAscending = !isByMemory)
+            userPreferencesRepository.setProcessesSortingByMemory(isByMemory)
+        }
     }
 
     fun onSearchQueryChanged(query: String) {
@@ -98,6 +104,7 @@ class ProcessesViewModel(
         val isLoading: Boolean = true,
         val processes: ImmutableList<ProcessItem> = persistentListOf(),
         val isSortAscending: Boolean = true,
+        val isSortByMemory: Boolean = false,
     )
 }
 

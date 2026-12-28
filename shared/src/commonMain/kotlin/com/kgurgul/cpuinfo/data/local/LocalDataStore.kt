@@ -80,8 +80,12 @@ class LocalDataStore : IDataStore, KoinComponent {
         return UserPreferences(
             isApplicationsSortingAscending = preferences[PreferencesKeys.SORTING_APPS] ?: true,
             isProcessesSortingAscending = preferences[PreferencesKeys.SORTING_PROCESSES] ?: true,
+            isProcessesSortingByMemory =
+                preferences[PreferencesKeys.SORTING_PROCESSES_BY_MEMORY] ?: false,
             withSystemApps = preferences[PreferencesKeys.WITH_SYSTEM_APPS] ?: false,
             temperatureUnit = preferences[PreferencesKeys.TEMPERATURE_UNIT] ?: 0,
+            isTemperatureChartVisible =
+                preferences[PreferencesKeys.TEMPERATURE_CHART_VISIBLE] ?: false,
             theme = preferences[PreferencesKeys.THEME] ?: DarkThemeConfig.FOLLOW_SYSTEM.prefName,
         )
     }
@@ -89,8 +93,12 @@ class LocalDataStore : IDataStore, KoinComponent {
     private object PreferencesKeys {
         val SORTING_APPS = booleanPreferencesKey(UserPreferences.KEY_SORTING_APPS)
         val SORTING_PROCESSES = booleanPreferencesKey(UserPreferences.KEY_SORTING_PROCESSES)
+        val SORTING_PROCESSES_BY_MEMORY =
+            booleanPreferencesKey(UserPreferences.KEY_SORTING_PROCESSES_BY_MEMORY)
         val WITH_SYSTEM_APPS = booleanPreferencesKey(UserPreferences.KEY_WITH_SYSTEM_APPS)
         val TEMPERATURE_UNIT = intPreferencesKey(UserPreferences.KEY_TEMPERATURE_UNIT)
+        val TEMPERATURE_CHART_VISIBLE =
+            booleanPreferencesKey(UserPreferences.KEY_TEMPERATURE_CHART_VISIBLE)
         val THEME = stringPreferencesKey(UserPreferences.KEY_THEME)
     }
 }

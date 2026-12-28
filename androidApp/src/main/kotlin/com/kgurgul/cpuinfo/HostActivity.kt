@@ -15,12 +15,14 @@
  */
 package com.kgurgul.cpuinfo
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,12 +37,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.kgurgul.cpuinfo.features.HostScreen
 import com.kgurgul.cpuinfo.features.HostViewModel
 import com.kgurgul.cpuinfo.features.findHostDeepLinkRoute
+import com.kgurgul.cpuinfo.features.monitor.FloatingMonitorActivity
 import com.kgurgul.cpuinfo.features.rememberHostNavigationState
 import com.kgurgul.cpuinfo.ui.shouldUseDarkTheme
 import com.kgurgul.cpuinfo.ui.theme.CpuInfoTheme
 import com.kgurgul.cpuinfo.ui.theme.darkPrimary
 import com.kgurgul.cpuinfo.ui.theme.lightPrimary
 import com.kgurgul.cpuinfo.utils.AndroidShortcutManager
+import com.kgurgul.cpuinfo.utils.LocalFloatingMonitorLauncher
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -65,6 +69,13 @@ class HostActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { uiState.isLoading }
 
         enableEdgeToEdge()
+
+        val floatingMonitorLauncher: (() -> Unit)? =
+            if (FloatingMonitorActivity.isSupported(this)) {
+                { startActivity(Intent(this, FloatingMonitorActivity::class.java)) }
+            } else {
+                null
+            }
 
         setContent {
             val darkTheme = shouldUseDarkTheme(uiState)
@@ -95,7 +106,11 @@ class HostActivity : ComponentActivity() {
                     initialRoute = remember { findHostDeepLinkRoute(intent?.dataString) }
                 )
             CpuInfoTheme(useDarkTheme = darkTheme) {
-                HostScreen(viewModel = viewModel, navigationState = navigationState)
+                CompositionLocalProvider(
+                    LocalFloatingMonitorLauncher provides floatingMonitorLauncher
+                ) {
+                    HostScreen(viewModel = viewModel, navigationState = navigationState)
+                }
             }
         }
     }

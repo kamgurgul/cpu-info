@@ -27,6 +27,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.flowOf
@@ -75,6 +76,14 @@ class ProcessesViewModelTest {
             ProcessesViewModel.UiState(isLoading = false, processes = processes.toImmutableList())
 
         viewModel.uiStateFlow.test { assertEquals(expectedUiState, awaitItem()) }
+    }
+
+    @Test
+    fun onSortByMemoryChange() = runTest {
+        viewModel.onSortByMemoryChange(true)
+
+        assertTrue(fakeUserPreferencesRepository.isSetProcessesSortingByMemoryCalled)
+        assertTrue(fakeUserPreferencesRepository.isSetProcessesSortingOrderCalled)
     }
 
     @Test

@@ -25,9 +25,18 @@ data class StorageItem(
     val storageUsed: Long,
     /** Optional secondary information about the volume, e.g. its file system and mount point. */
     val details: String? = null,
+    /**
+     * Part of [storageUsed] which isn't available for user data, e.g. system partitions. Null when
+     * it is unknown.
+     */
+    val storageSystem: Long? = null,
 ) {
     val storageAvailable: Long?
         get() =
             if (storageTotal > 0 && storageUsed in 0..storageTotal) storageTotal - storageUsed
             else null
+
+    /** [storageSystem] or null when it is empty or inconsistent with the other values. */
+    val storageSystemUsed: Long?
+        get() = storageSystem?.takeIf { storageAvailable != null && it in 1..storageUsed }
 }

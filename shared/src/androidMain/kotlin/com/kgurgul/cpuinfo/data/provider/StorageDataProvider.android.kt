@@ -52,8 +52,9 @@ actual class StorageDataProvider actual constructor() : IStorageDataProvider, Ko
 
     private fun getInternalStorage(): StorageItem? {
         val dataDirectory = Environment.getDataDirectory()
-        val (total, available) =
-            getInternalStorageStats() ?: (dataDirectory.totalSpace to dataDirectory.usableSpace)
+        val dataTotal = dataDirectory.totalSpace
+        val stats = getInternalStorageStats()
+        val (total, available) = stats ?: (dataTotal to dataDirectory.usableSpace)
         if (total <= 0) return null
         return StorageItem(
             id = dataDirectory.absolutePath,
@@ -61,6 +62,8 @@ actual class StorageDataProvider actual constructor() : IStorageDataProvider, Ko
             iconDrawable = Res.drawable.baseline_folder_special_24,
             storageTotal = total,
             storageUsed = total - available,
+            // Everything outside of the data partition: system partitions and reserved space
+            storageSystem = if (stats != null && dataTotal > 0) total - dataTotal else null,
         )
     }
 

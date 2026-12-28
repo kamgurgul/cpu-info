@@ -26,9 +26,13 @@ interface IUserPreferencesRepository {
 
     suspend fun setProcessesSortingOrder(isAscending: Boolean)
 
+    suspend fun setProcessesSortingByMemory(isByMemory: Boolean)
+
     suspend fun setApplicationsWithSystemApps(withSystemApps: Boolean)
 
     suspend fun setTemperatureUnit(temperatureUnit: Int)
+
+    suspend fun setTemperatureChartVisible(isVisible: Boolean)
 
     suspend fun setTheme(theme: String)
 }

@@ -25,7 +25,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 
@@ -34,7 +36,9 @@ class TemperatureViewModelTest {
     private val coroutineTestRule = CoroutineTestSuit()
 
     private val temperatureData = TestData.temperatureData
-    private val fakeUserPreferencesRepository = FakeUserPreferencesRepository()
+    private val userPreferencesFlow = MutableStateFlow(TestData.userPreferences)
+    private val fakeUserPreferencesRepository =
+        FakeUserPreferencesRepository(preferencesFlow = userPreferencesFlow)
     private val fakeTemperatureProvider =
         FakeTemperatureProvider(sensorsFlow = flowOf(temperatureData.first()))
     private val temperatureFormatter = TemperatureFormatter(fakeUserPreferencesRepository)
@@ -53,6 +57,7 @@ class TemperatureViewModelTest {
             TemperatureViewModel(
                 temperatureFormatter = temperatureFormatter,
                 temperatureDataObservable = temperatureDataObservable,
+                userPreferencesRepository = fakeUserPreferencesRepository,
             )
     }
 
@@ -69,6 +74,47 @@ class TemperatureViewModelTest {
             assertEquals(false, state.isLoading)
             assertEquals(temperatureData.toImmutableList(), state.temperatureItems)
             assertEquals(fakeTemperatureProvider.adminRequired, state.isAdminRequired)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun presentsFirstSensorOnChartByDefault() = runTest {
+        viewModel.uiStateFlow.test {
+            val chartState = awaitItem().chartState
+            assertEquals(
+                listOf(TemperatureChartSensor(id = temperatureData.first().id, colorIndex = 0)),
+                chartState.sensors.toList(),
+            )
+            assertEquals(1, chartState.samples.size)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun chartVisibilityComesFromPreferences() = runTest {
+        viewModel.uiStateFlow.test {
+            assertEquals(false, awaitItem().isChartVisible)
+            userPreferencesFlow.value =
+                TestData.userPreferences.copy(isTemperatureChartVisible = true)
+            assertEquals(true, awaitItem().isChartVisible)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun onChartVisibilityChange() = runTest {
+        viewModel.onChartVisibilityChange(true)
+
+        assertTrue(fakeUserPreferencesRepository.isSetTemperatureChartVisibleCalled)
+    }
+
+    @Test
+    fun onChartRangeChange() = runTest {
+        viewModel.uiStateFlow.test {
+            awaitItem()
+            viewModel.onChartRangeChange(TemperatureChartRange.ONE_HOUR)
+            assertEquals(TemperatureChartRange.ONE_HOUR, awaitItem().chartState.range)
             cancelAndIgnoreRemainingEvents()
         }
     }

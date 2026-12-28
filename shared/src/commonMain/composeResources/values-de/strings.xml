@@ -48,6 +48,7 @@
     <string name="native_libs">Native Bibliotheken</string>
     <string name="apps_show_system_apps">System-Apps anzeigen</string>
     <string name="apps_sort_order">Sortierreihenfolge</string>
+    <string name="processes_sort_by_memory">Nach Speichernutzung sortieren</string>
     <string name="apps_open">Öffnen</string>
     <string name="apps_settings">Einstellungen</string>
     <string name="apps_uninstall">Deinstallieren</string>
@@ -73,6 +74,7 @@
     <string name="browser_storage_quota">Geschätztes Speicherlimit für diese Website</string>
     <string name="storage_usage_summary">%1$s von %2$s belegt (%3$s)\n%4$s verfügbar</string>
     <string name="storage_usage_unavailable">Keine Angaben zur Speicherbelegung verfügbar</string>
+    <string name="storage_system">System</string>
     <string name="storage_used">Belegt</string>
     <string name="storage_available">Verfügbar</string>
     <string name="storage_total">Gesamt</string>
@@ -231,6 +233,13 @@
     <string name="no_temp_data_admin_required">Das Lesen von Temperatursensoren erfordert Administratorrechte. Bitte führen Sie die Anwendung als Administrator aus, um auf Temperaturdaten zuzugreifen.</string>
     <string name="temp_admin_required_snackbar">Bitte als Administrator ausführen, um Temperaturen abzurufen</string>
     <string name="temp_thermal_zone">Thermische Zone %1$d</string>
+    <string name="temp_chart">Temperaturverlauf</string>
+    <string name="temp_chart_show">Temperaturdiagramm anzeigen</string>
+    <string name="temp_chart_minutes">%1$d Min.</string>
+    <string name="temp_chart_now">Jetzt</string>
+    <string name="floating_monitor_open">In schwebendem Fenster anzeigen</string>
+    <string name="floating_monitor_cpu_temp">CPU-Temperatur</string>
+    <string name="floating_monitor_battery_temp">Akkutemperatur</string>
     <string name="temp_thermal_state">Thermischer Zustand: %1$s</string>
     <string name="temp_thermal_state_nominal">Nominal</string>
     <string name="temp_thermal_state_fair">Gut</string>

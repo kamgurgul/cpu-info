@@ -31,12 +31,20 @@ class UserPreferencesRepository(private val dataStore: IDataStore) : IUserPrefer
         dataStore.setValue(UserPreferences.KEY_SORTING_PROCESSES, isAscending)
     }
 
+    override suspend fun setProcessesSortingByMemory(isByMemory: Boolean) {
+        dataStore.setValue(UserPreferences.KEY_SORTING_PROCESSES_BY_MEMORY, isByMemory)
+    }
+
     override suspend fun setApplicationsWithSystemApps(withSystemApps: Boolean) {
         dataStore.setValue(UserPreferences.KEY_WITH_SYSTEM_APPS, withSystemApps)
     }
 
     override suspend fun setTemperatureUnit(temperatureUnit: Int) {
         dataStore.setValue(UserPreferences.KEY_TEMPERATURE_UNIT, temperatureUnit)
+    }
+
+    override suspend fun setTemperatureChartVisible(isVisible: Boolean) {
+        dataStore.setValue(UserPreferences.KEY_TEMPERATURE_CHART_VISIBLE, isVisible)
     }
 
     override suspend fun setTheme(theme: String) {

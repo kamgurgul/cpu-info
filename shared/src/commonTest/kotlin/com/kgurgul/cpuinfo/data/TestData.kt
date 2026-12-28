@@ -42,8 +42,10 @@ object TestData {
         UserPreferences(
             isApplicationsSortingAscending = true,
             isProcessesSortingAscending = true,
+            isProcessesSortingByMemory = false,
             withSystemApps = false,
             temperatureUnit = 0,
+            isTemperatureChartVisible = false,
             theme = DarkThemeConfig.FOLLOW_SYSTEM.prefName,
         )
 

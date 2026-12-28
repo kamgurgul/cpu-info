@@ -31,6 +31,7 @@ import com.kgurgul.cpuinfo.domain.model.asString
 import com.kgurgul.cpuinfo.shared.Res
 import com.kgurgul.cpuinfo.shared.baseline_folder_special_24
 import com.kgurgul.cpuinfo.shared.baseline_sd_storage_24
+import com.kgurgul.cpuinfo.shared.storage_system
 import com.kgurgul.cpuinfo.shared.storage_usage_summary
 import com.kgurgul.cpuinfo.shared.storage_usage_unavailable
 import com.kgurgul.cpuinfo.ui.components.CpuProgressBar
@@ -63,8 +64,12 @@ fun StorageUsageBar(
                 Utils.humanReadableByteCount(available),
             )
         }
+    val systemSummary =
+        storageItem.storageSystemUsed?.let {
+            "${stringResource(Res.string.storage_system)}: ${Utils.humanReadableByteCount(it)}"
+        }
     val label =
-        listOfNotNull(title, storageItem.details?.trim(), summary)
+        listOfNotNull(title, storageItem.details?.trim(), summary, systemSummary)
             .filter { it.isNotEmpty() }
             .joinToString(separator = "\n")
     CpuProgressBar(

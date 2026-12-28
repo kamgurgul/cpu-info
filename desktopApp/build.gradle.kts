@@ -53,6 +53,10 @@ compose.desktop {
                 appStore = isAppStoreRelease
                 if (isAppStoreRelease) {
                     jvmArgs("-Dcpuinfo.desktopUninstallEnabled=false")
+                    // The default launch mechanism goes through the bundled jspawnhelper, which macOS
+                    // kills in the sandbox because it's signed with the runtime entitlements. Without
+                    // child processes OSHI can't call system_profiler and returns no applications.
+                    jvmArgs("-Djdk.lang.Process.launchMechanism=FORK")
                     provisioningProfile.set(project.file("embedded.provisionprofile"))
                     runtimeProvisioningProfile.set(project.file("runtime.provisionprofile"))
                     entitlementsFile.set(project.file("entitlements.plist"))

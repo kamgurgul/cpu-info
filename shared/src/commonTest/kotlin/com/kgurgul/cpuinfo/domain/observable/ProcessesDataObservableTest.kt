@@ -57,4 +57,20 @@ class ProcessesDataObservableTest {
             assertEquals(expectedItems, awaitItem())
         }
     }
+
+    @Test
+    fun sortsByMemory() = runTest {
+        val process = TestData.processes.first()
+        val small = process.copy(name = "a", rss = "900")
+        val big = process.copy(name = "b", rss = "10000")
+        val unknown = process.copy(name = "c", rss = "")
+        fakeProcessesProvider.processesList = listOf(small, unknown, big)
+
+        interactor
+            .observe(ProcessesDataObservable.Params(SortOrder.DESCENDING, sortByMemory = true))
+            .test { assertEquals(listOf(big, small, unknown), awaitItem()) }
+        interactor
+            .observe(ProcessesDataObservable.Params(SortOrder.ASCENDING, sortByMemory = true))
+            .test { assertEquals(listOf(unknown, small, big), awaitItem()) }
+    }
 }

@@ -47,7 +47,7 @@ val domainModule = module {
     factoryOf(::RamDataObservable)
     factoryOf(::SensorsDataObservable)
     factoryOf(::StorageDataObservable)
-    factoryOf(::TemperatureDataObservable)
+    factory { TemperatureDataObservable(get(), get()) }
     factoryOf(::GetHardwareDataInteractor)
     factoryOf(::GetOsDataInteractor)
     factoryOf(::GetPackageNameInteractor)

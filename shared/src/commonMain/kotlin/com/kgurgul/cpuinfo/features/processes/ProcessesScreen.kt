@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,11 +53,13 @@ import androidx.navigation3.runtime.NavKey
 import com.kgurgul.cpuinfo.domain.model.ProcessItem
 import com.kgurgul.cpuinfo.shared.Res
 import com.kgurgul.cpuinfo.shared.apps_sort_order
+import com.kgurgul.cpuinfo.shared.processes_sort_by_memory
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbar
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbarContentPadding
 import com.kgurgul.cpuinfo.ui.components.CpuDivider
 import com.kgurgul.cpuinfo.ui.components.CpuPullToRefreshBox
 import com.kgurgul.cpuinfo.ui.components.CpuToolbarSearchItem
+import com.kgurgul.cpuinfo.ui.components.CpuToolbarToggleItem
 import com.kgurgul.cpuinfo.ui.components.VerticalScrollbar
 import com.kgurgul.cpuinfo.ui.theme.CpuInfoTheme
 import com.kgurgul.cpuinfo.ui.theme.spacingSmall
@@ -81,6 +84,7 @@ fun ProcessesScreen(viewModel: ProcessesViewModel = koinViewModel()) {
     ProcessesScreen(
         uiState = uiState,
         onSortOrderChange = viewModel::onSortOrderChange,
+        onSortByMemoryChange = viewModel::onSortByMemoryChange,
         searchQuery = searchQuery,
         onSearchQueryChanged = viewModel::onSearchQueryChanged,
     )
@@ -90,6 +94,7 @@ fun ProcessesScreen(viewModel: ProcessesViewModel = koinViewModel()) {
 fun ProcessesScreen(
     uiState: ProcessesViewModel.UiState,
     onSortOrderChange: (ascending: Boolean) -> Unit,
+    onSortByMemoryChange: (byMemory: Boolean) -> Unit,
     searchQuery: String,
     onSearchQueryChanged: (String) -> Unit,
 ) {
@@ -115,6 +120,8 @@ fun ProcessesScreen(
                 onSearchClosed = { showSearch = false },
                 isSortAscending = uiState.isSortAscending,
                 onSortOrderChange = onSortOrderChange,
+                isSortByMemory = uiState.isSortByMemory,
+                onSortByMemoryChange = onSortByMemoryChange,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
         }
@@ -130,6 +137,8 @@ private fun ProcessesToolbar(
     onSearchClosed: () -> Unit,
     isSortAscending: Boolean,
     onSortOrderChange: (ascending: Boolean) -> Unit,
+    isSortByMemory: Boolean,
+    onSortByMemoryChange: (byMemory: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     CpuActionToolbar(modifier = modifier) {
@@ -139,6 +148,12 @@ private fun ProcessesToolbar(
             onSearchQueryChanged = onSearchQueryChanged,
             onSearchClicked = onSearchClicked,
             onSearchClosed = onSearchClosed,
+        )
+        CpuToolbarToggleItem(
+            checked = isSortByMemory,
+            onCheckedChange = onSortByMemoryChange,
+            imageVector = Icons.Default.Memory,
+            contentDescription = stringResource(Res.string.processes_sort_by_memory),
         )
         IconButton(onClick = { onSortOrderChange(!isSortAscending) }) {
             Icon(
@@ -227,6 +242,7 @@ fun ProcessesScreenPreview() {
         ProcessesScreen(
             uiState = ProcessesViewModel.UiState(),
             onSortOrderChange = {},
+            onSortByMemoryChange = {},
             searchQuery = "",
             onSearchQueryChanged = {},
         )

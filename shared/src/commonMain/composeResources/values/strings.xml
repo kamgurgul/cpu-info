@@ -75,6 +75,7 @@
     <string name="native_libs" translatable="false">Native libs</string>
     <string name="apps_show_system_apps">Show system apps</string>
     <string name="apps_sort_order">Sort order</string>
+    <string name="processes_sort_by_memory">Sort by memory usage</string>
     <string name="apps_open">Open</string>
     <string name="apps_settings">Settings</string>
     <string name="apps_uninstall">Uninstall</string>
@@ -106,6 +107,7 @@
     <string name="browser_storage_quota">Estimated site storage quota</string>
     <string name="storage_usage_summary">%1$s of %2$s used (%3$s)\n%4$s available</string>
     <string name="storage_usage_unavailable">Storage usage unavailable</string>
+    <string name="storage_system">System</string>
     <string name="storage_used">Used</string>
     <string name="storage_available">Available</string>
     <string name="storage_total">Total</string>
@@ -304,6 +306,13 @@
     <string name="fahrenheit" translatable="false">&#176;F</string>
     <string name="kelvin" translatable="false">K</string>
     <string name="temp_thermal_zone">Thermal zone %1$d</string>
+    <string name="temp_chart">Temperature history</string>
+    <string name="temp_chart_show">Show temperature graph</string>
+    <string name="temp_chart_minutes">%1$d min</string>
+    <string name="temp_chart_now">Now</string>
+    <string name="floating_monitor_open">Show in a floating window</string>
+    <string name="floating_monitor_cpu_temp">CPU temperature</string>
+    <string name="floating_monitor_battery_temp">Battery temperature</string>
     <string name="temp_thermal_state">Thermal state: %1$s</string>
     <string name="temp_thermal_state_nominal">Nominal</string>
     <string name="temp_thermal_state_fair">Fair</string>

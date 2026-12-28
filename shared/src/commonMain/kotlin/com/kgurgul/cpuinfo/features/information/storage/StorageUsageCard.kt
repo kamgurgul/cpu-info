@@ -37,11 +37,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kgurgul.cpuinfo.domain.model.StorageItem
 import com.kgurgul.cpuinfo.domain.model.TextResource
@@ -51,6 +56,7 @@ import com.kgurgul.cpuinfo.shared.baseline_folder_special_24
 import com.kgurgul.cpuinfo.shared.baseline_sd_storage_24
 import com.kgurgul.cpuinfo.shared.ic_hard_drive
 import com.kgurgul.cpuinfo.shared.storage_available
+import com.kgurgul.cpuinfo.shared.storage_system
 import com.kgurgul.cpuinfo.shared.storage_total
 import com.kgurgul.cpuinfo.shared.storage_usage_unavailable
 import com.kgurgul.cpuinfo.shared.storage_used
@@ -67,7 +73,7 @@ internal const val ALMOST_FULL_THRESHOLD = 0.9f
 
 /**
  * Card presenting a single storage volume: its name and details, used space as a percentage and a
- * bar, and a breakdown of used, available and total space.
+ * bar, and a breakdown of system (when known), used, available and total space.
  */
 @Composable
 fun StorageUsageCard(storageItem: StorageItem, modifier: Modifier = Modifier) {
@@ -96,30 +102,36 @@ fun StorageUsageCard(storageItem: StorageItem, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = spacingMedium),
             ) {
                 if (usedFraction != null && available != null) {
+                    val system = storageItem.storageSystemUsed
+                    val systemColor = MaterialTheme.colorScheme.outline
                     StorageProgressBar(
                         progress = usedFraction,
+                        systemProgress = storageItem.systemFraction(),
                         usedColor = usedColor,
+                        systemColor = systemColor,
                         availableColor = availableColor,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacingSmall)) {
-                        StorageStat(
-                            label = stringResource(Res.string.storage_used),
-                            value = Utils.humanReadableByteCount(storageItem.storageUsed),
-                            indicatorColor = usedColor,
-                            modifier = Modifier.weight(1f),
-                        )
-                        StorageStat(
-                            label = stringResource(Res.string.storage_available),
-                            value = Utils.humanReadableByteCount(available),
-                            indicatorColor = availableColor,
-                            modifier = Modifier.weight(1f),
-                        )
-                        StorageStat(
-                            label = stringResource(Res.string.storage_total),
-                            value = Utils.humanReadableByteCount(storageItem.storageTotal),
-                            indicatorColor = null,
-                            modifier = Modifier.weight(1f),
-                        )
+                    val stats = buildList {
+                        if (system != null) {
+                            add(Triple(Res.string.storage_system, system, systemColor))
+                        }
+                        val used = storageItem.storageUsed - (system ?: 0)
+                        add(Triple(Res.string.storage_used, used, usedColor))
+                        add(Triple(Res.string.storage_available, available, availableColor))
+                        add(Triple(Res.string.storage_total, storageItem.storageTotal, null))
+                    }
+                    // Four values don't fit in a single row on the narrow screens
+                    stats.chunked(if (stats.size > 3) 2 else 3).forEach { rowStats ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(spacingSmall)) {
+                            rowStats.forEach { (label, bytes, indicatorColor) ->
+                                StorageStat(
+                                    label = stringResource(label),
+                                    value = Utils.humanReadableByteCount(bytes),
+                                    indicatorColor = indicatorColor,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
                     }
                 } else {
                     Text(
@@ -181,7 +193,14 @@ private fun StorageHeader(storageItem: StorageItem, hasUsage: Boolean) {
 }
 
 @Composable
-private fun StorageProgressBar(progress: Float, usedColor: Color, availableColor: Color) {
+private fun StorageProgressBar(
+    progress: Float,
+    systemProgress: Float,
+    usedColor: Color,
+    systemColor: Color,
+    availableColor: Color,
+) {
+    val gapColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val animatedProgress by
         animateFloatAsState(
             targetValue = progress,
@@ -195,7 +214,28 @@ private fun StorageProgressBar(progress: Float, usedColor: Color, availableColor
         strokeCap = StrokeCap.Round,
         gapSize = 0.dp,
         drawStopIndicator = {},
-        modifier = Modifier.fillMaxWidth().height(12.dp),
+        modifier =
+            Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).drawWithContent {
+                drawContent()
+                if (systemProgress > 0f) {
+                    // System space is a part of the used one, so it covers the start of the bar
+                    val systemWidth = size.width * systemProgress
+                    val gapWidth = 2.dp.toPx()
+                    val isRtl = layoutDirection == LayoutDirection.Rtl
+                    val systemStart = if (isRtl) size.width - systemWidth else 0f
+                    val gapStart = if (isRtl) systemStart - gapWidth else systemWidth
+                    drawRect(
+                        color = systemColor,
+                        topLeft = Offset(systemStart, 0f),
+                        size = Size(systemWidth, size.height),
+                    )
+                    drawRect(
+                        color = gapColor,
+                        topLeft = Offset(gapStart, 0f),
+                        size = Size(gapWidth, size.height),
+                    )
+                }
+            },
     )
 }
 
@@ -232,6 +272,10 @@ private fun StorageStat(
 internal fun StorageItem.usedFraction(): Float? =
     if (storageAvailable == null) null else (storageUsed.toDouble() / storageTotal).toFloat()
 
+/** Returns system space as a fraction of the total space or 0 when it is unknown. */
+internal fun StorageItem.systemFraction(): Float =
+    storageSystemUsed?.let { (it.toDouble() / storageTotal).toFloat() } ?: 0f
+
 @Preview
 @Composable
 fun StorageUsageCardPreview() {
@@ -256,6 +300,7 @@ fun StorageUsageCardPreview() {
                         iconDrawable = Res.drawable.baseline_folder_special_24,
                         storageTotal = 128_000_000_000,
                         storageUsed = 121_000_000_000,
+                        storageSystem = 17_000_000_000,
                     )
             )
             StorageUsageCard(

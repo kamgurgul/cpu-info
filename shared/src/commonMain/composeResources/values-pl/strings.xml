@@ -50,6 +50,7 @@
     <string name="native_libs">Biblioteki natywne</string>
     <string name="apps_show_system_apps">Pokaż aplikacje systemowe</string>
     <string name="apps_sort_order">Sortowanie</string>
+    <string name="processes_sort_by_memory">Sortuj według użycia pamięci</string>
     <string name="apps_open">Otwórz</string>
     <string name="apps_settings">Ustawienia</string>
     <string name="apps_uninstall">Odinstaluj</string>
@@ -77,6 +78,7 @@
     <string name="browser_storage_quota">Szacowany limit miejsca dla tej witryny</string>
     <string name="storage_usage_summary">Zajęte: %1$s z %2$s (%3$s)\nDostępne: %4$s</string>
     <string name="storage_usage_unavailable">Brak danych o wykorzystaniu miejsca</string>
+    <string name="storage_system">System</string>
     <string name="storage_used">Zajęte</string>
     <string name="storage_available">Dostępne</string>
     <string name="storage_total">Łącznie</string>
@@ -240,6 +242,13 @@
     <string name="no_temp_data_admin_required">Odczyt sensorów temperatury wymaga uprawnień administratora. Uruchom aplikację jako administrator, aby uzyskać dostęp do danych temperatury.</string>
     <string name="temp_admin_required_snackbar">Uruchom jako administrator, aby pobrać dane o temperaturze</string>
     <string name="temp_thermal_zone">Strefa termiczna %1$d</string>
+    <string name="temp_chart">Historia temperatur</string>
+    <string name="temp_chart_show">Pokaż wykres temperatur</string>
+    <string name="temp_chart_minutes">%1$d min</string>
+    <string name="temp_chart_now">Teraz</string>
+    <string name="floating_monitor_open">Pokaż w pływającym oknie</string>
+    <string name="floating_monitor_cpu_temp">Temperatura CPU</string>
+    <string name="floating_monitor_battery_temp">Temperatura baterii</string>
     <string name="temp_thermal_state">Stan termiczny: %1$s</string>
     <string name="temp_thermal_state_nominal">Nominalny</string>
     <string name="temp_thermal_state_fair">Umiarkowany</string>

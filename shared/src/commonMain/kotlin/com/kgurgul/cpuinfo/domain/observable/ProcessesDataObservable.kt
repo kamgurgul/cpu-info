@@ -36,10 +36,12 @@ class ProcessesDataObservable(
     override fun createObservable(params: Params) = flow {
         while (true) {
             val processes = processesProvider.getProcessList()
+            val comparator =
+                if (params.sortByMemory) memoryComparator else naturalOrder<ProcessItem>()
             emit(
                 when (params.sortOrder) {
-                    SortOrder.ASCENDING -> processes.sorted()
-                    SortOrder.DESCENDING -> processes.sortedDescending()
+                    SortOrder.ASCENDING -> processes.sortedWith(comparator)
+                    SortOrder.DESCENDING -> processes.sortedWith(comparator.reversed())
                     else -> processes
                 }
             )
@@ -49,9 +51,14 @@ class ProcessesDataObservable(
 
     fun areProcessesSupported() = processesProvider.areProcessesSupported()
 
-    data class Params(val sortOrder: SortOrder = SortOrder.NONE)
+    data class Params(
+        val sortOrder: SortOrder = SortOrder.NONE,
+        val sortByMemory: Boolean = false,
+    )
 
     companion object {
         private const val REFRESH_DELAY = 3000L
+        private val memoryComparator =
+            compareBy<ProcessItem> { it.rss.toLongOrNull() ?: 0L }.then(naturalOrder())
     }
 }

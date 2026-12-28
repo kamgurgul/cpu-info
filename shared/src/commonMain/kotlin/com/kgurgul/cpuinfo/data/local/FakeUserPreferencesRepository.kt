@@ -31,10 +31,16 @@ class FakeUserPreferencesRepository(val preferencesFlow: Flow<UserPreferences> =
     var isSetProcessesSortingOrderCalled = false
         private set
 
+    var isSetProcessesSortingByMemoryCalled = false
+        private set
+
     var isSetApplicationsWithSystemAppsCalled = false
         private set
 
     var isSetTemperatureUnitCalled = false
+        private set
+
+    var isSetTemperatureChartVisibleCalled = false
         private set
 
     var isSetThemeCalled = false
@@ -48,12 +54,20 @@ class FakeUserPreferencesRepository(val preferencesFlow: Flow<UserPreferences> =
         isSetProcessesSortingOrderCalled = true
     }
 
+    override suspend fun setProcessesSortingByMemory(isByMemory: Boolean) {
+        isSetProcessesSortingByMemoryCalled = true
+    }
+
     override suspend fun setApplicationsWithSystemApps(withSystemApps: Boolean) {
         isSetApplicationsWithSystemAppsCalled = true
     }
 
     override suspend fun setTemperatureUnit(temperatureUnit: Int) {
         isSetTemperatureUnitCalled = true
+    }
+
+    override suspend fun setTemperatureChartVisible(isVisible: Boolean) {
+        isSetTemperatureChartVisibleCalled = true
     }
 
     override suspend fun setTheme(theme: String) {
@@ -63,8 +77,10 @@ class FakeUserPreferencesRepository(val preferencesFlow: Flow<UserPreferences> =
     fun reset() {
         isSetApplicationsSortingOrderCalled = false
         isSetProcessesSortingOrderCalled = false
+        isSetProcessesSortingByMemoryCalled = false
         isSetApplicationsWithSystemAppsCalled = false
         isSetTemperatureUnitCalled = false
+        isSetTemperatureChartVisibleCalled = false
         isSetThemeCalled = false
     }
 }

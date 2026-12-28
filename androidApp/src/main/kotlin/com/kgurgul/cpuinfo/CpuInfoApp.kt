@@ -18,6 +18,7 @@ package com.kgurgul.cpuinfo
 import android.app.Application
 import com.kgurgul.cpuinfo.appinitializers.AppInitializerComponent
 import com.kgurgul.cpuinfo.di.androidModule
+import com.kgurgul.cpuinfo.di.appModule
 import com.kgurgul.cpuinfo.di.sharedModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -28,7 +29,7 @@ class CpuInfoApp : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@CpuInfoApp)
-            modules(androidModule, sharedModule)
+            modules(androidModule, sharedModule, appModule)
         }
         AppInitializerComponent().init(this)
     }
