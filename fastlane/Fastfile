@@ -10,7 +10,7 @@ platform :android do
       json_key: options[:json_key],
       skip_upload_apk: true,
       skip_upload_metadata: true,
-      skip_upload_changelogs: true,
+      skip_upload_changelogs: !options[:upload_changelogs],
       skip_upload_images: true,
       skip_upload_screenshots: true,
       release_status: 'draft'

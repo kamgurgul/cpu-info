@@ -12,6 +12,26 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check changelogs
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+          LC_ALL: C.UTF-8
+        run: |
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+          for LOCALE in en-US pl-PL; do
+            CHANGELOG="fastlane/metadata/android/$LOCALE/changelogs/$CODE.txt"
+            if [ ! -s "$CHANGELOG" ]; then
+              echo "::error::Missing or empty $CHANGELOG"
+              exit 1
+            fi
+            # Google Play limit
+            if [ "$(wc -m < "$CHANGELOG")" -gt 500 ]; then
+              echo "::error::$CHANGELOG is longer than 500 characters"
+              exit 1
+            fi
+          done
+
       - name: set up JDK 17
         uses: actions/setup-java@v6
         with:
@@ -134,7 +154,7 @@ jobs:
         if: matrix.format.type == 'aab'
         run: |
           AAB_PATH=$(ls androidApp/build/outputs/bundle/release/*.aab | head -n 1)
-          fastlane android internal aab:"$AAB_PATH" json_key:play-service-account.json
+          fastlane android internal aab:"$AAB_PATH" json_key:play-service-account.json upload_changelogs:true
 
   release:
     needs: build
@@ -143,6 +163,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - name: Prepare release notes
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+          PREVIOUS=$( (git ls-remote --tags --refs origin 'android-*' | sed 's|.*refs/tags/||'; echo "android-$VERSION") | sort -Vu | grep -Fx -B1 "android-$VERSION" | head -n 1)
+          {
+            echo "## What's Changed"
+            cat "fastlane/metadata/android/en-US/changelogs/$CODE.txt"
+            printf '\n\n**Full Changelog**: https://github.com/%s/compare/%s...android-%s\n' "$GITHUB_REPOSITORY" "$PREVIOUS" "$VERSION"
+          } > release-notes.md
 
       - name: Tag Release
         run: |
@@ -187,6 +220,7 @@ jobs:
         with:
           allowUpdates: true
           artifacts: "*.apk,*.aab,mapping-apk.zip,mapping-aab.zip"
+          bodyFile: release-notes.md
           draft: true
           name: "[Android] ${{ github.event.inputs.version }}"
           tag: android-${{ github.event.inputs.version }}

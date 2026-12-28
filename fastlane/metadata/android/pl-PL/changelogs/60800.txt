@@ -1,0 +1,7 @@
+* Dodano opcjonalny wykres historii temperatur #510
+* Dodano pływające okno z CPU, RAM i temperaturami #26
+* Wyświetlanie temperatur ze wszystkich dostępnych sensorów #562
+* Przebudowano informacje o pamięci masowej: miejsce zajęte przez system, wszystkie zamontowane karty SD i dyski USB, bez zduplikowanej pamięci wewnętrznej #76 #623
+* Odświeżono kolory, nawigację i paski narzędzi
+* Poprawiono niemieckie tłumaczenie
+* Zaktualizowano biblioteki
