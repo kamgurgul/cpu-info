@@ -73,7 +73,7 @@ fun StorageUsageBar(
             .filter { it.isNotEmpty() }
             .joinToString(separator = "\n")
     CpuProgressBar(
-        progress = storageItem.usedFraction() ?: 0f,
+        progress = storageItem.usedFraction() ?: Float.NaN,
         modifier = modifier,
         label = label,
         prefixImageRes = storageItem.iconDrawable,

@@ -44,58 +44,41 @@ class CpuDataObservable(
     override val dispatcher = dispatchersProvider.io
 
     override fun createObservable(params: Unit) = flow {
-        while (true) {
-            val processorName = cpuDataNativeProvider.getCpuName()
-            val abi = cpuDataProvider.getAbi()
-            val logicalCoresCount = cpuDataProvider.getNumberOfLogicalCores()
-            val physicalCoresCount = cpuDataProvider.getNumberOfPhysicalCores()
-            val frequencies = mutableListOf<CpuData.Frequency>()
-            val l1dCaches =
-                cpuDataNativeProvider.getL1dCaches()?.joinToString(separator = "\n") {
-                    Utils.humanReadableByteCount(it.toLong())
-                } ?: ""
-            val l1iCaches =
-                cpuDataNativeProvider.getL1iCaches()?.joinToString(separator = "\n") {
-                    Utils.humanReadableByteCount(it.toLong())
-                } ?: ""
-            val l2Caches =
-                cpuDataNativeProvider.getL2Caches()?.joinToString(separator = "\n") {
-                    Utils.humanReadableByteCount(it.toLong())
-                } ?: ""
-            val l3Caches =
-                cpuDataNativeProvider.getL3Caches()?.joinToString(separator = "\n") {
-                    Utils.humanReadableByteCount(it.toLong())
-                } ?: ""
-            val l4Caches =
-                cpuDataNativeProvider.getL4Caches()?.joinToString(separator = "\n") {
-                    Utils.humanReadableByteCount(it.toLong())
-                } ?: ""
-            for (i in 0 until logicalCoresCount) {
-                val (min, max) = cpuDataProvider.getMinMaxFreq(i)
-                val current = cpuDataProvider.getCurrentFreq(i)
-                if (min != -1L && max != -1L) {
-                    frequencies.add(CpuData.Frequency(min, max, current))
+        // Only frequencies are changing, the rest is constant
+        val processorName = cpuDataNativeProvider.getCpuName()
+        val abi = cpuDataProvider.getAbi()
+        val extraItems = cpuDataNativeProvider.getExtraItems()
+        val caches =
+            listOf(
+                    Res.string.cpu_l1d to cpuDataNativeProvider.getL1dCaches(),
+                    Res.string.cpu_l1i to cpuDataNativeProvider.getL1iCaches(),
+                    Res.string.cpu_l2 to cpuDataNativeProvider.getL2Caches(),
+                    Res.string.cpu_l3 to cpuDataNativeProvider.getL3Caches(),
+                    Res.string.cpu_l4 to cpuDataNativeProvider.getL4Caches(),
+                )
+                .mapNotNull { (name, sizes) ->
+                    sizes
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.joinToString(separator = "\n") {
+                            Utils.humanReadableByteCount(it.toLong())
+                        }
+                        ?.let { ItemValue.NameResource(name, it) }
                 }
-            }
+        while (true) {
+            val physicalCoresCount = cpuDataProvider.getNumberOfPhysicalCores()
             val cpuItems = buildList {
                 add(ItemValue.NameResource(Res.string.cpu_soc_name, processorName))
                 add(ItemValue.NameResource(Res.string.cpu_abi, abi))
                 add(ItemValue.NameResource(Res.string.cpu_cores, physicalCoresCount.toString()))
-                addAll(cpuDataNativeProvider.getExtraItems())
-                if (l1dCaches.isNotEmpty()) {
-                    add(ItemValue.NameResource(Res.string.cpu_l1d, l1dCaches))
-                }
-                if (l1iCaches.isNotEmpty()) {
-                    add(ItemValue.NameResource(Res.string.cpu_l1i, l1iCaches))
-                }
-                if (l2Caches.isNotEmpty()) {
-                    add(ItemValue.NameResource(Res.string.cpu_l2, l2Caches))
-                }
-                if (l3Caches.isNotEmpty()) {
-                    add(ItemValue.NameResource(Res.string.cpu_l3, l3Caches))
-                }
-                if (l4Caches.isNotEmpty()) {
-                    add(ItemValue.NameResource(Res.string.cpu_l4, l4Caches))
+                addAll(extraItems)
+                addAll(caches)
+            }
+            val frequencies = buildList {
+                for (i in 0 until cpuDataProvider.getNumberOfLogicalCores()) {
+                    val (min, max) = cpuDataProvider.getMinMaxFreq(i)
+                    if (min != -1L && max != -1L) {
+                        add(CpuData.Frequency(min, max, cpuDataProvider.getCurrentFreq(i)))
+                    }
                 }
             }
             emit(CpuData(cpuItems = cpuItems, frequencies = frequencies))

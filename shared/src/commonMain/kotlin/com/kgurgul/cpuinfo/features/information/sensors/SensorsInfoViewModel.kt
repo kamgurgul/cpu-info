@@ -26,7 +26,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 
 class SensorsInfoViewModel(sensorsDataObservable: SensorsDataObservable) : ViewModel() {
@@ -34,26 +33,6 @@ class SensorsInfoViewModel(sensorsDataObservable: SensorsDataObservable) : ViewM
     val uiStateFlow =
         sensorsDataObservable
             .observe()
-            .scan(emptyList<SensorData>()) { previous, new ->
-                buildList {
-                    addAll(previous)
-                    new.forEach { newSensorData ->
-                        val updatedRowId = indexOfFirst { it.id == newSensorData.id }
-                        if (updatedRowId != -1) {
-                            set(
-                                updatedRowId,
-                                SensorData(
-                                    id = newSensorData.id,
-                                    name = newSensorData.name,
-                                    value = newSensorData.value,
-                                ),
-                            )
-                        } else {
-                            add(newSensorData)
-                        }
-                    }
-                }
-            }
             .map { UiState(isInitializing = false, sensors = it.toImmutableList()) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 

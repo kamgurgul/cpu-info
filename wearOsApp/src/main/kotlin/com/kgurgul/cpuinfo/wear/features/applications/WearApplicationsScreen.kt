@@ -208,7 +208,7 @@ fun WearApplicationsScreen(
                                         .data(item.appIconUri)
                                         .crossfade(true)
                                         .build(),
-                                contentDescription = item.name,
+                                contentDescription = null,
                                 modifier =
                                     Modifier.size(ChipDefaults.IconSize)
                                         .wrapContentSize(align = Alignment.Center),

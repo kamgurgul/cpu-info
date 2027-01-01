@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.kgurgul.cpuinfo.ui.theme.CpuInfoTheme
 import com.kgurgul.cpuinfo.ui.theme.spacingXSmall
@@ -38,7 +39,9 @@ fun ItemValueRow(
     valueColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     SelectionContainer {
-        Row(modifier = Modifier.fillMaxWidth().then(modifier)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.then(modifier)
+        ) {
             val titleWeight = if (value == null) 1f else .4f
             Text(
                 text = title,

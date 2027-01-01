@@ -48,6 +48,8 @@
     <string name="native_libs">Nativní knihovny</string>
     <string name="apps_show_system_apps">Zobrazit systémové aplikace</string>
     <string name="apps_sort_order">Řazení</string>
+    <string name="sort_ascending">Vzestupně</string>
+    <string name="sort_descending">Sestupně</string>
     <string name="processes_sort_by_memory">Seřadit podle využití paměti</string>
     <string name="apps_open">Otevřít</string>
     <string name="apps_settings">Nastavení</string>

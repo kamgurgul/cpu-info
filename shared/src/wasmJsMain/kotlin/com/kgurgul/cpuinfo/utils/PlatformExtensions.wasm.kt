@@ -17,8 +17,9 @@ package com.kgurgul.cpuinfo.utils
 
 import kotlin.js.Promise
 
+private val collator by lazy { Intl.Collator() }
+
 actual fun smartCompare(a: String, b: String): Int {
-    val collator = Intl.Collator()
     return collator.compare(a.lowercase(), b.lowercase())
 }
 

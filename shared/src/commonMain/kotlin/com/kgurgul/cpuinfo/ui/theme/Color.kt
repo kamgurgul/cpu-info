@@ -15,7 +15,9 @@
  */
 package com.kgurgul.cpuinfo.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 val md_theme_light_primary = Color(0xFFE3ECF8)
 val md_theme_light_onPrimary = Color(0xFF0F1B2D)
@@ -96,6 +98,16 @@ val surfaceContainerLowDark = Color(0xFF171D1E)
 val surfaceContainerDark = Color(0xFF1B2122)
 val surfaceContainerHighDark = Color(0xFF252B2C)
 val surfaceContainerHighestDark = Color(0xFF303637)
+
+private val accentTextLight = Color(0xFFBF360C)
+private val accentTextDark = Color(0xFFEF5350)
+
+/**
+ * Accent color for the texts. [ColorScheme.tertiaryFixed] is meant for the filled elements and its
+ * contrast on [ColorScheme.surface] is too low (below 4.5:1) for the text.
+ */
+val ColorScheme.accentText: Color
+    get() = if (surface.luminance() < 0.5f) accentTextDark else accentTextLight
 
 val seed = Color(0xFF1C1C1C)
 

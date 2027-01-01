@@ -151,7 +151,7 @@ fun HostScreen(
                     icon = {
                         Icon(
                             painter = painterResource(topLevelRoute.icon),
-                            contentDescription = stringResource(topLevelRoute.name),
+                            contentDescription = null, // Label is always visible
                         )
                     },
                     label = {

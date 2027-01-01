@@ -41,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.kgurgul.cpuinfo.domain.model.License
@@ -154,56 +155,42 @@ private fun LicenseItem(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(spacingSmall), modifier = modifier) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(spacingSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.licenses_module_name),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = license.moduleName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(spacingSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.licenses_module_version),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = license.moduleVersion,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(spacingSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.licenses_module_license),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = license.license,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
+        LicenseInfo(
+            label = stringResource(Res.string.licenses_module_name),
+            value = license.moduleName,
+        )
+        LicenseInfo(
+            label = stringResource(Res.string.licenses_module_version),
+            value = license.moduleVersion,
+        )
+        LicenseInfo(
+            label = stringResource(Res.string.licenses_module_license),
+            value = license.license,
+        )
         FilledButton(
             text = stringResource(Res.string.licenses_webpage),
             onClick = { onLicenseUrlClicked(license.licenseUrl) },
             iconResource = Res.drawable.ic_open_in_browser,
-            iconContentDescription = stringResource(Res.string.licenses_webpage),
+        )
+    }
+}
+
+@Composable
+private fun LicenseInfo(label: String, value: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(spacingSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }

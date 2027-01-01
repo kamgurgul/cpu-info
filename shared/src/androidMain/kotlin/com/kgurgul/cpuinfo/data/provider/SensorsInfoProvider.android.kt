@@ -21,12 +21,18 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.TriggerEvent
 import android.hardware.TriggerEventListener
+import android.os.Handler
+import android.os.HandlerThread
 import com.kgurgul.cpuinfo.domain.model.SensorData
 import com.kgurgul.cpuinfo.domain.model.TextResource
 import com.kgurgul.cpuinfo.utils.round1
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -37,6 +43,7 @@ actual class SensorsInfoProvider actual constructor() : KoinComponent {
     companion object {
         private const val GOOGLE_GYRO_TEMPERATURE_SENSOR_TYPE = 65538
         private const val GOOGLE_PRESSURE_TEMPERATURE_SENSOR_TYPE = 65539
+        private const val REFRESH_DELAY = 250L
     }
 
     actual fun getSensorData(): Flow<List<SensorData>> = callbackFlow {
@@ -45,51 +52,66 @@ actual class SensorsInfoProvider actual constructor() : KoinComponent {
             SensorData(id = it.getUniqueId(), name = TextResource.Text(it.name), value = " ")
         }
         trySend(initialData)
+
+        // There are hundreds of events per second, so listeners are only storing the latest values
+        val latestValues: MutableMap<Sensor, FloatArray> = ConcurrentHashMap()
         val sensorListener =
             object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
-                    val updatedSensor =
-                        listOf(
-                            SensorData(
-                                id = event.sensor.getUniqueId(),
-                                name = TextResource.Text(event.sensor.name),
-                                value = getSensorData(event.sensor.type, event.values),
-                            )
-                        )
-                    trySend(updatedSensor)
+                    latestValues[event.sensor] = event.values.clone()
                 }
 
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
                     // Not used
                 }
             }
+        val triggerListener =
+            object : TriggerEventListener() {
+                override fun onTrigger(event: TriggerEvent) {
+                    latestValues[event.sensor] = event.values.clone()
+                }
+            }
+
+        // Without a handler all events are delivered on the main thread
+        val sensorsThread = HandlerThread("SensorsInfo").apply { start() }
+        val sensorsHandler = Handler(sensorsThread.looper)
         for (sensor in sensorList) {
             if (sensor.reportingMode == Sensor.REPORTING_MODE_ONE_SHOT) {
-                sensorManager.requestTriggerSensor(
-                    object : TriggerEventListener() {
-                        override fun onTrigger(event: TriggerEvent) {
-                            val updatedSensor =
-                                listOf(
-                                    SensorData(
-                                        id = event.sensor.getUniqueId(),
-                                        name = TextResource.Text(event.sensor.name),
-                                        value = getSensorData(event.sensor.type, event.values),
-                                    )
-                                )
-                            trySend(updatedSensor)
-                        }
-                    },
-                    sensor,
-                )
+                sensorManager.requestTriggerSensor(triggerListener, sensor)
             } else {
                 sensorManager.registerListener(
                     sensorListener,
                     sensor,
                     SensorManager.SENSOR_DELAY_NORMAL,
+                    sensorsHandler,
                 )
             }
         }
-        awaitClose { sensorManager.unregisterListener(sensorListener) }
+
+        launch {
+            while (true) {
+                delay(REFRESH_DELAY.milliseconds)
+                val updatedSensors =
+                    latestValues.keys.mapNotNull { sensor ->
+                        latestValues.remove(sensor)?.let { values ->
+                            SensorData(
+                                id = sensor.getUniqueId(),
+                                name = TextResource.Text(sensor.name),
+                                value = getSensorData(sensor.type, values),
+                            )
+                        }
+                    }
+                if (updatedSensors.isNotEmpty()) {
+                    send(updatedSensors)
+                }
+            }
+        }
+
+        awaitClose {
+            sensorManager.unregisterListener(sensorListener)
+            sensorManager.cancelTriggerSensor(triggerListener, null)
+            sensorsThread.quitSafely()
+        }
     }
 
     private fun Sensor.getUniqueId(): String {

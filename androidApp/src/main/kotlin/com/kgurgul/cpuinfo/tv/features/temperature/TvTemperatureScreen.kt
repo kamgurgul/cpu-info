@@ -36,11 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +55,6 @@ import com.kgurgul.cpuinfo.tv.ui.components.TvListItem
 import com.kgurgul.cpuinfo.ui.theme.spacingMedium
 import com.kgurgul.cpuinfo.ui.theme.spacingSmall
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -91,6 +86,7 @@ fun TvTemperatureScreen(uiState: TemperatureViewModel.UiState) {
             TvTemperatureList(
                 temperatureItems = uiState.temperatureItems,
                 temperatureFormatter = uiState.temperatureFormatter,
+                temperatureUnit = uiState.temperatureUnit,
                 modifier = paddingModifier,
             )
         }
@@ -101,18 +97,26 @@ fun TvTemperatureScreen(uiState: TemperatureViewModel.UiState) {
 private fun TvTemperatureList(
     temperatureItems: ImmutableList<TemperatureItem>,
     temperatureFormatter: TemperatureFormatter,
+    temperatureUnit: Int,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize().padding(spacingMedium).then(modifier)) {
         items(items = temperatureItems, key = { item -> item.id }) { item ->
-            TvTemperatureItem(item = item, temperatureFormatter = temperatureFormatter)
+            TvTemperatureItem(
+                item = item,
+                temperatureFormatter = temperatureFormatter,
+                temperatureUnit = temperatureUnit,
+            )
         }
     }
 }
 
 @Composable
-private fun TvTemperatureItem(item: TemperatureItem, temperatureFormatter: TemperatureFormatter) {
-    val coroutineScope = rememberCoroutineScope()
+private fun TvTemperatureItem(
+    item: TemperatureItem,
+    temperatureFormatter: TemperatureFormatter,
+    temperatureUnit: Int,
+) {
     TvListItem {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             Icon(
@@ -130,14 +134,8 @@ private fun TvTemperatureItem(item: TemperatureItem, temperatureFormatter: Tempe
                 )
                 Spacer(modifier = Modifier.requiredSize(spacingSmall))
                 if (!item.temperature.isNaN()) {
-                    var formattedTemp by remember { mutableStateOf("") }
-                    LaunchedEffect(item.temperature) {
-                        coroutineScope.launch {
-                            formattedTemp = temperatureFormatter.format(item.temperature)
-                        }
-                    }
                     Text(
-                        text = formattedTemp,
+                        text = temperatureFormatter.format(item.temperature, temperatureUnit),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                     )

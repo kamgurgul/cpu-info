@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -46,15 +47,23 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.kgurgul.cpuinfo.features.information.InfoContainerViewModel.Companion.ANDROID_POS
@@ -87,6 +96,8 @@ import com.kgurgul.cpuinfo.shared.tab_os
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbar
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbarContentPadding
 import com.kgurgul.cpuinfo.ui.components.HorizontalScrollbar
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
@@ -191,23 +202,25 @@ private fun InfoContainer(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             HorizontalPager(
                 state = pagerState,
-                pageContent = {
-                    when (it) {
-                        CPU_POS -> CpuInfoScreen()
-                        GPU_POS -> GpuInfoScreen()
-                        RAM_POS ->
-                            RamInfoScreen(
-                                topContentPadding =
-                                    if (isRamCleanupVisible) CpuActionToolbarContentPadding
-                                    else 0.dp
-                            )
+                pageContent = { page ->
+                    InfoPage(pagerState = pagerState, page = page) {
+                        when (page) {
+                            CPU_POS -> CpuInfoScreen()
+                            GPU_POS -> GpuInfoScreen()
+                            RAM_POS ->
+                                RamInfoScreen(
+                                    topContentPadding =
+                                        if (isRamCleanupVisible) CpuActionToolbarContentPadding
+                                        else 0.dp
+                                )
 
-                        STORAGE_POS -> StorageInfoScreen()
-                        SCREEN_POS -> ScreenInfoScreen()
-                        ANDROID_POS -> OsInfoScreen()
-                        HARDWARE_POS -> HardwareInfoScreen()
-                        SENSORS_POS -> SensorsInfoScreen()
-                        else -> throw IllegalArgumentException("Unknown position")
+                            STORAGE_POS -> StorageInfoScreen()
+                            SCREEN_POS -> ScreenInfoScreen()
+                            ANDROID_POS -> OsInfoScreen()
+                            HARDWARE_POS -> HardwareInfoScreen()
+                            SENSORS_POS -> SensorsInfoScreen()
+                            else -> throw IllegalArgumentException("Unknown position")
+                        }
                     }
                 },
                 modifier =
@@ -235,6 +248,36 @@ private fun InfoContainer(
         }
     }
 }
+
+/**
+ * Pager composes also the pages which aren't visible (prefetch), so every page has its own
+ * lifecycle. Hidden page is paused after [HIDDEN_PAGE_PAUSE_DELAY], so it doesn't refresh its data
+ * all the time, but the prefetched one is still able to load it before the swipe.
+ */
+@Composable
+internal fun InfoPage(pagerState: PagerState, page: Int, content: @Composable () -> Unit) {
+    val isVisible by
+        remember(pagerState, page) {
+            derivedStateOf {
+                pagerState.currentPage == page ||
+                    pagerState.layoutInfo.visiblePagesInfo.any { it.index == page }
+            }
+        }
+    var isActive by remember { mutableStateOf(true) }
+    LaunchedEffect(isVisible) {
+        if (!isVisible) {
+            delay(HIDDEN_PAGE_PAUSE_DELAY.milliseconds)
+        }
+        isActive = isVisible
+    }
+    val lifecycleOwner =
+        rememberLifecycleOwner(
+            maxLifecycle = if (isActive) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
+        )
+    CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, content = content)
+}
+
+internal const val HIDDEN_PAGE_PAUSE_DELAY = 2_000L
 
 @Composable
 fun getTabTitle(position: Int) =

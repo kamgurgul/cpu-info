@@ -51,13 +51,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -91,7 +89,6 @@ import com.kgurgul.cpuinfo.utils.navigation.LocalNavigationBarPadding
 import com.kgurgul.cpuinfo.utils.navigation.contentPaddingWithNavigationBar
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -227,7 +224,7 @@ private fun TemperatureList(
             modifier = Modifier.fillMaxSize(),
         ) {
             if (isChartVisible) {
-                item(key = "chart") {
+                item(key = "chart", contentType = "chart") {
                     TemperatureChartCard(
                         chartState = chartState,
                         temperatureItems = temperatureItems,
@@ -238,10 +235,15 @@ private fun TemperatureList(
                     )
                 }
             }
-            items(items = temperatureItems, key = { item -> item.id }) { item ->
+            items(
+                items = temperatureItems,
+                key = { item -> item.id },
+                contentType = { "temperature" },
+            ) { item ->
                 TemperatureItem(
                     item = item,
                     temperatureFormatter = temperatureFormatter,
+                    temperatureUnit = temperatureUnit,
                     isChartVisible = isChartVisible,
                     chartSensor = chartState.sensors.firstOrNull { it.id == item.id },
                     onClick = { onChartSensorClick(item.id) },
@@ -259,11 +261,11 @@ private fun TemperatureList(
 private fun TemperatureItem(
     item: TemperatureItem,
     temperatureFormatter: TemperatureFormatter,
+    temperatureUnit: Int,
     isChartVisible: Boolean,
     chartSensor: TemperatureChartSensor?,
     onClick: () -> Unit,
 ) {
-    val coroutineScope = rememberCoroutineScope()
     val hasTemperature = !item.temperature.isNaN()
     val isSelectable = isChartVisible && hasTemperature
     val selectionModifier =
@@ -274,7 +276,7 @@ private fun TemperatureItem(
                 onValueChange = { onClick() },
             )
         } else {
-            Modifier
+            Modifier.semantics(mergeDescendants = true) {}
         }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -298,14 +300,8 @@ private fun TemperatureItem(
             )
             Spacer(modifier = Modifier.requiredSize(spacingSmall))
             if (hasTemperature) {
-                var formattedTemp by remember { mutableStateOf("") }
-                LaunchedEffect(item.temperature) {
-                    coroutineScope.launch {
-                        formattedTemp = temperatureFormatter.format(item.temperature)
-                    }
-                }
                 Text(
-                    text = formattedTemp,
+                    text = temperatureFormatter.format(item.temperature, temperatureUnit),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )

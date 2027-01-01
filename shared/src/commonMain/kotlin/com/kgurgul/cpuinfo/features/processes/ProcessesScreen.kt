@@ -46,6 +46,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -54,6 +56,8 @@ import com.kgurgul.cpuinfo.domain.model.ProcessItem
 import com.kgurgul.cpuinfo.shared.Res
 import com.kgurgul.cpuinfo.shared.apps_sort_order
 import com.kgurgul.cpuinfo.shared.processes_sort_by_memory
+import com.kgurgul.cpuinfo.shared.sort_ascending
+import com.kgurgul.cpuinfo.shared.sort_descending
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbar
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbarContentPadding
 import com.kgurgul.cpuinfo.ui.components.CpuDivider
@@ -155,7 +159,14 @@ private fun ProcessesToolbar(
             imageVector = Icons.Default.Memory,
             contentDescription = stringResource(Res.string.processes_sort_by_memory),
         )
-        IconButton(onClick = { onSortOrderChange(!isSortAscending) }) {
+        val sortOrder =
+            stringResource(
+                if (isSortAscending) Res.string.sort_ascending else Res.string.sort_descending
+            )
+        IconButton(
+            onClick = { onSortOrderChange(!isSortAscending) },
+            modifier = Modifier.semantics { stateDescription = sortOrder },
+        ) {
             Icon(
                 imageVector =
                     if (isSortAscending) Icons.Default.KeyboardArrowDown
@@ -201,7 +212,10 @@ private fun ProcessList(processes: ImmutableList<ProcessItem>, modifier: Modifie
 @Composable
 private fun ProcessItem(item: ProcessItem, modifier: Modifier = Modifier) {
     SelectionContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(spacingXSmall), modifier = modifier) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(spacingXSmall),
+            modifier = modifier.semantics(mergeDescendants = true) {},
+        ) {
             Text(
                 text = item.name,
                 style = MaterialTheme.typography.titleMedium,

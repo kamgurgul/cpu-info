@@ -42,6 +42,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -52,6 +56,12 @@ import com.kgurgul.cpuinfo.ui.theme.spacingXSmall
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
+/**
+ * Progress with the optional label and range. For the accessibility services everything is
+ * presented as a single element.
+ *
+ * @param progress value from 0 to 1 or [Float.NaN] when it is unknown, then the bar is empty
+ */
 @Composable
 fun CpuProgressBar(
     progress: Float,
@@ -65,7 +75,14 @@ fun CpuProgressBar(
     progressHeight: Dp = 16.dp,
     titleTextStyle: TextStyle = MaterialTheme.typography.titleSmall,
 ) {
-    Column(modifier = modifier) {
+    Column(
+        modifier =
+            modifier.semantics(mergeDescendants = true) {
+                if (!progress.isNaN()) {
+                    progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
+                }
+            }
+    ) {
         if (label != null) {
             Text(text = label, style = titleTextStyle, color = textColor)
             Spacer(modifier = Modifier.requiredSize(spacingSmall))
@@ -113,7 +130,11 @@ fun CpuProgressBar(
                     trackColor = Color.Unspecified,
                     strokeCap = strokeCap,
                     drawStopIndicator = {},
-                    modifier = Modifier.fillMaxWidth().requiredHeight(progressHeight),
+                    // Its semantics is changed with every frame of the animation
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .requiredHeight(progressHeight)
+                            .clearAndSetSemantics {},
                 )
                 LaunchedEffect(progress) {
                     currentProgress = if (progress.isNaN()) 0.0f else progress

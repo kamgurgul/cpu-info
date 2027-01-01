@@ -303,7 +303,7 @@ private fun ApplicationItem(appData: ExtendedApplicationData, modifier: Modifier
                     .data(appData.appIconUri)
                     .crossfade(true)
                     .build(),
-            contentDescription = appData.name,
+            contentDescription = null,
             modifier = Modifier.size(50.dp),
         )
         Spacer(modifier = Modifier.size(spacingMedium))

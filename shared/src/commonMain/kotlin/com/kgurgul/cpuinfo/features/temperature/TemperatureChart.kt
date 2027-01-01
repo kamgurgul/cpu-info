@@ -54,6 +54,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -125,6 +126,7 @@ internal fun TemperatureChartCard(
                 text = stringResource(Res.string.temp_chart),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
             )
             ChartRangePicker(selectedRange = chartState.range, onRangeChange = onRangeChange)
             chartState.sensors.forEach { sensor ->
@@ -144,6 +146,14 @@ internal fun TemperatureChartCard(
             }
             ChartPlot(
                 data = data,
+                description =
+                    chartDescription(
+                        chartState = chartState,
+                        data = data,
+                        temperatureItems = temperatureItems,
+                        temperatureFormatter = temperatureFormatter,
+                        temperatureUnit = temperatureUnit,
+                    ),
                 highlightedSample = highlightedSample,
                 onHighlightedTimeChange = { highlightedTime = it },
             )
@@ -230,9 +240,36 @@ private fun ChartTimeLabel(text: String) {
     )
 }
 
+/** Text alternative of the plot with the range of the temperatures for every presented sensor. */
+@Composable
+private fun chartDescription(
+    chartState: TemperatureChartState,
+    data: TemperatureChartData?,
+    temperatureItems: ImmutableList<TemperatureItem>,
+    temperatureFormatter: TemperatureFormatter,
+    temperatureUnit: Int,
+): String {
+    val title = stringResource(Res.string.temp_chart)
+    val ranges =
+        remember(chartState, data, temperatureUnit) {
+            chartState.sensors.mapNotNull { sensor ->
+                val temperatures = data?.samples?.mapNotNull { it[sensor.id] }.orEmpty()
+                if (temperatures.isEmpty()) return@mapNotNull null
+                val min = temperatureFormatter.format(temperatures.min(), temperatureUnit)
+                val max = temperatureFormatter.format(temperatures.max(), temperatureUnit)
+                sensor.id to "$min - $max"
+            }
+        }
+    val sensorDescriptions = ranges.mapNotNull { (id, range) ->
+        temperatureItems.firstOrNull { it.id == id }?.let { "${it.name.asString()}: $range" }
+    }
+    return (listOf(title) + sensorDescriptions).joinToString(separator = ", ")
+}
+
 @Composable
 private fun ChartPlot(
     data: TemperatureChartData?,
+    description: String,
     highlightedSample: TemperatureSample?,
     onHighlightedTimeChange: (Long?) -> Unit,
 ) {
@@ -253,12 +290,11 @@ private fun ChartPlot(
     val crosshairColor = MaterialTheme.colorScheme.outline
     val surfaceColor = chartSurfaceColor
     val lineColors = data.lines.map { temperatureLineColor(it.colorIndex) }
-    val chartDescription = stringResource(Res.string.temp_chart)
     Spacer(
         modifier =
             Modifier.fillMaxWidth()
                 .height(plotHeight)
-                .semantics { contentDescription = chartDescription }
+                .semantics { contentDescription = description }
                 .pointerInput(labelsWidth) {
                     val plotStart = labelsWidth + spacingSmall.toPx()
                     awaitPointerEventScope {

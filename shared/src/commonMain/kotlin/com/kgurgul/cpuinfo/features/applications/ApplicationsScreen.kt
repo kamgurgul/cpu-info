@@ -66,6 +66,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -95,6 +104,8 @@ import com.kgurgul.cpuinfo.shared.native_libs
 import com.kgurgul.cpuinfo.shared.ok
 import com.kgurgul.cpuinfo.shared.refresh
 import com.kgurgul.cpuinfo.shared.settings
+import com.kgurgul.cpuinfo.shared.sort_ascending
+import com.kgurgul.cpuinfo.shared.sort_descending
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbar
 import com.kgurgul.cpuinfo.ui.components.CpuActionToolbarContentPadding
 import com.kgurgul.cpuinfo.ui.components.CpuDivider
@@ -283,13 +294,23 @@ private fun ApplicationsToolbar(
                             CpuSwitchBox(
                                 text = stringResource(Res.string.apps_show_system_apps),
                                 isChecked = withSystemApps,
-                                onCheckedChange = { onSystemAppsSwitched(!withSystemApps) },
                             )
                         },
                         onClick = { onSystemAppsSwitched(!withSystemApps) },
+                        modifier =
+                            Modifier.semantics {
+                                role = Role.Switch
+                                toggleableState = ToggleableState(withSystemApps)
+                            },
                     )
                 }
+                val sortOrder =
+                    stringResource(
+                        if (isSortAscending) Res.string.sort_ascending
+                        else Res.string.sort_descending
+                    )
                 DropdownMenuItem(
+                    modifier = Modifier.semantics { stateDescription = sortOrder },
                     text = {
                         Text(
                             text = stringResource(Res.string.apps_sort_order),
@@ -349,7 +370,11 @@ private fun ApplicationsList(
                     },
                     actionRowOffset = with(density) { rowActionIconSize.toPx() * 2 },
                     actionRow = {
-                        Row {
+                        // Until it is revealed it's covered by the content
+                        Row(
+                            modifier =
+                                if (isRevealed) Modifier else Modifier.clearAndSetSemantics {}
+                        ) {
                             IconButton(
                                 modifier = Modifier.requiredSize(rowActionIconSize),
                                 onClick = { onAppSettingsClicked(item.packageName) },
@@ -367,7 +392,7 @@ private fun ApplicationsList(
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_thrash),
                                     tint = MaterialTheme.colorScheme.onBackground,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(Res.string.apps_uninstall),
                                 )
                             }
                         }
@@ -379,6 +404,19 @@ private fun ApplicationsList(
                             onAppClicked = onAppClicked,
                             onNativeLibsClicked = onNativeLibsClicked,
                             onUninstallClicked = { appToUninstall = item },
+                            modifier =
+                                if (hasExpandedAppManagement) {
+                                    Modifier.applicationActions(
+                                        onSettingsClicked = {
+                                            onAppSettingsClicked(item.packageName)
+                                        },
+                                        onUninstallClicked = {
+                                            onAppUninstallClicked(item.packageName)
+                                        },
+                                    )
+                                } else {
+                                    Modifier
+                                },
                         )
                     },
                     enabled = hasExpandedAppManagement,
@@ -404,6 +442,29 @@ private fun ApplicationsList(
     )
 }
 
+/** Alternative for the swipe gesture, which isn't available for the accessibility services. */
+@Composable
+private fun Modifier.applicationActions(
+    onSettingsClicked: () -> Unit,
+    onUninstallClicked: () -> Unit,
+): Modifier {
+    val settingsLabel = stringResource(Res.string.settings)
+    val uninstallLabel = stringResource(Res.string.apps_uninstall)
+    return semantics {
+        customActions =
+            listOf(
+                CustomAccessibilityAction(settingsLabel) {
+                    onSettingsClicked()
+                    true
+                },
+                CustomAccessibilityAction(uninstallLabel) {
+                    onUninstallClicked()
+                    true
+                },
+            )
+    }
+}
+
 @Composable
 private fun ApplicationItem(
     appData: ExtendedApplicationData,
@@ -411,22 +472,25 @@ private fun ApplicationItem(
     onAppClicked: (packageName: String) -> Unit,
     onNativeLibsClicked: (libs: List<String>) -> Unit,
     onUninstallClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val platformContext = LocalPlatformContext.current
+    val iconRequest =
+        remember(platformContext, appData.appIconUri) {
+            ImageRequest.Builder(platformContext).data(appData.appIconUri).crossfade(true).build()
+        }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
-            Modifier.fillMaxWidth()
+            modifier
+                .fillMaxWidth()
                 .background(color = MaterialTheme.colorScheme.background)
                 .clickable(onClick = dropUnlessResumed { onAppClicked(appData.packageName) })
                 .padding(spacingSmall),
     ) {
         AsyncImage(
-            model =
-                ImageRequest.Builder(LocalPlatformContext.current)
-                    .data(appData.appIconUri)
-                    .crossfade(true)
-                    .build(),
-            contentDescription = appData.name,
+            model = iconRequest,
+            contentDescription = null,
             modifier = Modifier.size(50.dp),
         )
         Box(modifier = Modifier.weight(1f)) {

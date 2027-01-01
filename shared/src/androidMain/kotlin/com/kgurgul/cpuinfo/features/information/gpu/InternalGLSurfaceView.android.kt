@@ -44,6 +44,8 @@ actual fun InternalGLSurfaceView(onGlInfoReceived: (String, String, String) -> U
                         override fun onDrawFrame(gl: GL10) {}
                     }
                 )
+                // GL info is read once, so there is nothing to render continuously
+                renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
             }
         },
         modifier = Modifier.alpha(0f),

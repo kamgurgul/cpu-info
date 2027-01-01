@@ -70,9 +70,11 @@ fun CpuInfoScreen(uiState: CpuInfoViewModel.UiState) {
             modifier = Modifier.fillMaxSize().testTag(CpuInfoScreenTestTags.LAZY_COLUMN),
         ) {
             uiState.cpuData?.let { cpuData ->
-                itemsIndexed(cpuData.cpuItems, key = { _, item -> item.getKey() }) {
-                    index,
-                    itemValue ->
+                itemsIndexed(
+                    items = cpuData.cpuItems,
+                    key = { _, item -> item.getKey() },
+                    contentType = { _, _ -> "information" },
+                ) { index, itemValue ->
                     InformationRow(
                         title = itemValue.getName(),
                         value = itemValue.getValue(),
@@ -81,7 +83,9 @@ fun CpuInfoScreen(uiState: CpuInfoViewModel.UiState) {
                     )
                 }
                 cpuData.frequencies.forEachIndexed { i, frequency ->
-                    item(key = "__frequency_$i") { FrequencyItem(index = i, frequency = frequency) }
+                    item(key = "__frequency_$i", contentType = "frequency") {
+                        FrequencyItem(index = i, frequency = frequency)
+                    }
                 }
             }
         }

@@ -73,7 +73,7 @@ fun OsInfoScreen(uiState: OsInfoViewModel.UiState, onExpandableItemClick: (Strin
                 val isLastItem = index == uiState.items.lastIndex
                 if (itemValue is ItemValue.Expandable) {
                     val isExpanded = key in uiState.expandedItemKeys
-                    item {
+                    item(contentType = "expandable") {
                         ExpandableInformationRow(
                             title = itemValue.getName(),
                             value = itemValue.getValue(),
@@ -83,7 +83,10 @@ fun OsInfoScreen(uiState: OsInfoViewModel.UiState, onExpandableItemClick: (Strin
                         )
                     }
                     if (isExpanded) {
-                        itemsIndexed(itemValue.items) { childIndex, childItemValue ->
+                        itemsIndexed(
+                            items = itemValue.items,
+                            contentType = { _, _ -> "expandableChild" },
+                        ) { childIndex, childItemValue ->
                             Column {
                                 ItemValueRow(
                                     title = childItemValue.getName(),
@@ -97,7 +100,7 @@ fun OsInfoScreen(uiState: OsInfoViewModel.UiState, onExpandableItemClick: (Strin
                         }
                     }
                 } else {
-                    item {
+                    item(contentType = "information") {
                         Column {
                             InformationRow(
                                 title = itemValue.getName(),

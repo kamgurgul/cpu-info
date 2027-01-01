@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -215,27 +216,32 @@ private fun StorageProgressBar(
         gapSize = 0.dp,
         drawStopIndicator = {},
         modifier =
-            Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).drawWithContent {
-                drawContent()
-                if (systemProgress > 0f) {
-                    // System space is a part of the used one, so it covers the start of the bar
-                    val systemWidth = size.width * systemProgress
-                    val gapWidth = 2.dp.toPx()
-                    val isRtl = layoutDirection == LayoutDirection.Rtl
-                    val systemStart = if (isRtl) size.width - systemWidth else 0f
-                    val gapStart = if (isRtl) systemStart - gapWidth else systemWidth
-                    drawRect(
-                        color = systemColor,
-                        topLeft = Offset(systemStart, 0f),
-                        size = Size(systemWidth, size.height),
-                    )
-                    drawRect(
-                        color = gapColor,
-                        topLeft = Offset(gapStart, 0f),
-                        size = Size(gapWidth, size.height),
-                    )
-                }
-            },
+            // The same value is already presented as a text
+            Modifier.fillMaxWidth()
+                .height(12.dp)
+                .clip(CircleShape)
+                .clearAndSetSemantics {}
+                .drawWithContent {
+                    drawContent()
+                    if (systemProgress > 0f) {
+                        // System space is a part of the used one, so it covers the start of the bar
+                        val systemWidth = size.width * systemProgress
+                        val gapWidth = 2.dp.toPx()
+                        val isRtl = layoutDirection == LayoutDirection.Rtl
+                        val systemStart = if (isRtl) size.width - systemWidth else 0f
+                        val gapStart = if (isRtl) systemStart - gapWidth else systemWidth
+                        drawRect(
+                            color = systemColor,
+                            topLeft = Offset(systemStart, 0f),
+                            size = Size(systemWidth, size.height),
+                        )
+                        drawRect(
+                            color = gapColor,
+                            topLeft = Offset(gapStart, 0f),
+                            size = Size(gapWidth, size.height),
+                        )
+                    }
+                },
     )
 }
 

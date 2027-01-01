@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -34,12 +35,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.kgurgul.cpuinfo.shared.Res
 import com.kgurgul.cpuinfo.shared.collapse
 import com.kgurgul.cpuinfo.shared.expand
 import com.kgurgul.cpuinfo.ui.components.CpuDivider
 import com.kgurgul.cpuinfo.ui.theme.CpuInfoTheme
+import com.kgurgul.cpuinfo.ui.theme.accentText
 import com.kgurgul.cpuinfo.ui.theme.spacingSmall
 import com.kgurgul.cpuinfo.ui.theme.spacingXSmall
 import org.jetbrains.compose.resources.stringResource
@@ -55,7 +62,7 @@ fun ExpandableInformationRow(
 ) {
     val contentColor =
         if (value.isEmpty()) {
-            MaterialTheme.colorScheme.tertiaryFixed
+            MaterialTheme.colorScheme.accentText
         } else {
             MaterialTheme.colorScheme.onBackground
         }
@@ -71,8 +78,17 @@ fun ExpandableInformationRow(
                             stringResource(
                                 if (isExpanded) Res.string.collapse else Res.string.expand
                             ),
+                        role = Role.Button,
                         onClick = onClick,
-                    ),
+                    )
+                    .semantics {
+                        val onToggle = {
+                            onClick()
+                            true
+                        }
+                        if (isExpanded) collapse(action = onToggle) else expand(action = onToggle)
+                    }
+                    .heightIn(min = 48.dp),
         ) {
             Text(
                 text = title,

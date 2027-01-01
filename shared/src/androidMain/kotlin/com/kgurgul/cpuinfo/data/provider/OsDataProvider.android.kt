@@ -76,13 +76,33 @@ actual class OsDataProvider actual constructor() : IOsDataProvider, KoinComponen
     private val packageManager: PackageManager by inject()
     private val devicePolicyManager: DevicePolicyManager by inject()
 
-    actual override suspend fun getData(): List<ItemValue> {
-        return buildList {
+    // These values can't change while the app is running and most of them are too expensive to be
+    // read on every refresh (new process, content provider or big binder transaction)
+    private val systemItems by lazy {
+        buildList {
             add(ItemValue.NameResource(Res.string.tab_os, "Android"))
             addAll(getBuildData())
             addAll(getSystemPropertiesData())
             getPlaySystemUpdateData()?.let { add(it) }
             getMediaPerformanceClassData()?.let { add(it) }
+        }
+    }
+    private val identifierItems by lazy { listOfNotNull(getAndroidIdData(), getGsfAndroidId()) }
+    private val rootedItem by lazy {
+        ItemValue.NameValueResource(
+            Res.string.rooted,
+            ResourceUtils.getYesNoStringResource(isDeviceRooted()),
+        )
+    }
+    private val securityItems by lazy { listOf(getStrongBoxData()) + getSecurityData() }
+    private val systemFeaturesItem by lazy { getSystemFeaturesData() }
+
+    private var applicationsCountItems = emptyList<ItemValue>()
+    private var applicationsCountTime = 0L
+
+    actual override suspend fun getData(): List<ItemValue> {
+        return buildList {
+            addAll(systemItems)
             add(ItemValue.NameResource(Res.string.os_language, Locale.getDefault().displayName))
             add(ItemValue.NameResource(Res.string.os_time_zone, TimeZone.getDefault().id))
             add(
@@ -91,19 +111,12 @@ actual class OsDataProvider actual constructor() : IOsDataProvider, KoinComponen
                     Utils.formatUptime(SystemClock.elapsedRealtime() / 1000),
                 )
             )
-            addAll(getApplicationsCountData())
-            getAndroidIdData()?.let { add(it) }
-            getGsfAndroidId()?.let { add(it) }
-            add(
-                ItemValue.NameValueResource(
-                    Res.string.rooted,
-                    ResourceUtils.getYesNoStringResource(isDeviceRooted()),
-                )
-            )
+            addAll(getCachedApplicationsCountItems())
+            addAll(identifierItems)
+            add(rootedItem)
             getDeviceEncryptionStatus()?.let { add(it) }
-            add(getStrongBoxData())
-            addAll(getSecurityData())
-            getSystemFeaturesData()?.let { add(it) }
+            addAll(securityItems)
+            systemFeaturesItem?.let { add(it) }
         }
     }
 
@@ -292,6 +305,19 @@ actual class OsDataProvider actual constructor() : IOsDataProvider, KoinComponen
         }
     }
 
+    /** All packages have to be loaded to count them, so it is done less often than the refresh. */
+    private fun getCachedApplicationsCountItems(): List<ItemValue> {
+        val now = SystemClock.elapsedRealtime()
+        if (
+            applicationsCountItems.isEmpty() ||
+                now - applicationsCountTime >= APPLICATIONS_COUNT_REFRESH_DELAY
+        ) {
+            applicationsCountItems = getApplicationsCountData()
+            applicationsCountTime = now
+        }
+        return applicationsCountItems
+    }
+
     /** Get amount of installed user and system applications */
     @Suppress("DEPRECATION")
     private fun getApplicationsCountData(): List<ItemValue> {
@@ -356,6 +382,8 @@ actual class OsDataProvider actual constructor() : IOsDataProvider, KoinComponen
     }
 
     companion object {
+        private const val APPLICATIONS_COUNT_REFRESH_DELAY = 30_000L
+
         private const val ENCRYPTION_STATUS_UNSUPPORTED = "UNSUPPORTED"
         private const val ENCRYPTION_STATUS_INACTIVE = "INACTIVE"
         private const val ENCRYPTION_STATUS_ACTIVATING = "ACTIVATING"

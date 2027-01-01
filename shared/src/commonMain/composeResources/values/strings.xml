@@ -75,6 +75,8 @@
     <string name="native_libs" translatable="false">Native libs</string>
     <string name="apps_show_system_apps">Show system apps</string>
     <string name="apps_sort_order">Sort order</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
     <string name="processes_sort_by_memory">Sort by memory usage</string>
     <string name="apps_open">Open</string>
     <string name="apps_settings">Settings</string>

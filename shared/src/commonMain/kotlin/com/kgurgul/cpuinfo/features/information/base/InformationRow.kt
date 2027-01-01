@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.kgurgul.cpuinfo.ui.components.CpuDivider
 import com.kgurgul.cpuinfo.ui.components.ItemValueRow
+import com.kgurgul.cpuinfo.ui.theme.accentText
 import com.kgurgul.cpuinfo.ui.theme.spacingSmall
 
 @Composable
@@ -30,9 +33,11 @@ fun InformationRow(
     isLastItem: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    // Item without the value is a header of the section
+    val isHeader = value.isEmpty()
     val contentColor =
-        if (value.isEmpty()) {
-            MaterialTheme.colorScheme.tertiaryFixed
+        if (isHeader) {
+            MaterialTheme.colorScheme.accentText
         } else {
             MaterialTheme.colorScheme.onBackground
         }
@@ -41,7 +46,7 @@ fun InformationRow(
         title = title,
         value = nullableValue,
         contentColor = contentColor,
-        modifier = modifier,
+        modifier = if (isHeader) modifier.semantics { heading() } else modifier,
     )
     if (!isLastItem) {
         CpuDivider(modifier = Modifier.padding(top = spacingSmall))

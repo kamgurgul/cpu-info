@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kgurgul.cpuinfo.domain.model.SensorData
@@ -87,7 +88,7 @@ fun SensorsInfoScreen(uiState: SensorsInfoViewModel.UiState) {
 
 @Composable
 private fun SensorItem(title: String, value: String, isLastItem: Boolean) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,

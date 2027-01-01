@@ -48,6 +48,8 @@
     <string name="native_libs">Native Bibliotheken</string>
     <string name="apps_show_system_apps">System-Apps anzeigen</string>
     <string name="apps_sort_order">Sortierreihenfolge</string>
+    <string name="sort_ascending">Aufsteigend</string>
+    <string name="sort_descending">Absteigend</string>
     <string name="processes_sort_by_memory">Nach Speichernutzung sortieren</string>
     <string name="apps_open">Öffnen</string>
     <string name="apps_settings">Einstellungen</string>

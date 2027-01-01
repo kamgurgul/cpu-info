@@ -16,6 +16,8 @@
 package com.kgurgul.cpuinfo
 
 import android.app.Application
+import androidx.compose.foundation.AndroidComposeFoundationFlags
+import androidx.compose.foundation.ExperimentalFoundationApi
 import com.kgurgul.cpuinfo.appinitializers.AppInitializerComponent
 import com.kgurgul.cpuinfo.di.androidModule
 import com.kgurgul.cpuinfo.di.appModule
@@ -27,10 +29,22 @@ class CpuInfoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        disableLateFrameDetection()
         startKoin {
             androidContext(this@CpuInfoApp)
             modules(androidModule, sharedModule, appModule)
         }
         AppInitializerComponent().init(this)
+    }
+
+    /**
+     * With the late frame detection from Compose Foundation 1.13 idle time isn't unlimited anymore,
+     * so a prefetch request which never fits in the remaining frame time is rescheduled with every
+     * vsync. It wakes up the main thread all the time on an idle screen, e.g. after a swipe between
+     * the info pages.
+     */
+    @OptIn(ExperimentalFoundationApi::class)
+    private fun disableLateFrameDetection() {
+        AndroidComposeFoundationFlags.isPrefetchSchedulerLateFrameDetectionEnabled = false
     }
 }

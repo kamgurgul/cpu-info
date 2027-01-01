@@ -65,7 +65,9 @@ expect fun smartCompare(a: String, b: String): Int
 
 expect fun String.normalize(): String
 
-fun String.removeNonSpacingMarks() = normalize().replace("\\p{Mn}+".toRegex(), "")
+private val nonSpacingMarksRegex = "\\p{Mn}+".toRegex()
+
+fun String.removeNonSpacingMarks() = normalize().replace(nonSpacingMarksRegex, "")
 
 fun UriHandler.safeOpenUri(uri: String): Result<Unit> {
     return runCatching { openUri(uri) }

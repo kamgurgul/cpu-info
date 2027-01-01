@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -68,15 +70,18 @@ fun WearTemperatureUnitPickerScreen(
             initialNumberOfOptions = uiState.temperatureDialogOptions.size,
             repeatItems = false,
         )
-    // val contentDescription by remember { derivedStateOf {
-    // getTemperatureUnit(state.selectedOption)
-    // } }
+    val selectedOption by remember(state) { derivedStateOf { state.selectedOption } }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier.fillMaxSize().padding(top = 24.dp, bottom = 8.dp),
     ) {
-        Picker(state = state, contentDescription = null, modifier = Modifier.size(100.dp, 100.dp)) {
+        Picker(
+            state = state,
+            contentDescription =
+                getTemperatureUnit(uiState.temperatureDialogOptions[selectedOption]),
+            modifier = Modifier.size(100.dp, 100.dp),
+        ) {
             Text(
                 text = getTemperatureUnit(uiState.temperatureDialogOptions[it]),
                 style = MaterialTheme.typography.display2,

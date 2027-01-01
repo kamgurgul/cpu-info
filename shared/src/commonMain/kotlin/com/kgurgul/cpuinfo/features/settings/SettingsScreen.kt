@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -33,6 +34,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -53,7 +56,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.EntryProviderScope
@@ -81,6 +88,7 @@ import com.kgurgul.cpuinfo.shared.temperature_unit
 import com.kgurgul.cpuinfo.ui.components.FilledButton
 import com.kgurgul.cpuinfo.ui.components.VerticalScrollbar
 import com.kgurgul.cpuinfo.ui.theme.CpuInfoTheme
+import com.kgurgul.cpuinfo.ui.theme.accentText
 import com.kgurgul.cpuinfo.ui.theme.iconDefaultSize
 import com.kgurgul.cpuinfo.ui.theme.spacingLarge
 import com.kgurgul.cpuinfo.ui.theme.spacingMedium
@@ -195,7 +203,8 @@ private fun SettingsList(
                 Text(
                     text = stringResource(Res.string.general),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.tertiaryFixed,
+                    color = MaterialTheme.colorScheme.accentText,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Spacer(modifier = Modifier.requiredSize(spacingMedium))
             }
@@ -218,7 +227,8 @@ private fun SettingsList(
                 Text(
                     text = stringResource(Res.string.settings_others),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.tertiaryFixed,
+                    color = MaterialTheme.colorScheme.accentText,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Spacer(modifier = Modifier.requiredSize(spacingMedium))
             }
@@ -299,38 +309,16 @@ private fun TemperatureUnitDialog(
             title = { Text(text = stringResource(Res.string.temperature_unit)) },
             text = {
                 val scrollState = rememberScrollState()
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(spacingSmall),
-                    modifier = Modifier.verticalScroll(scrollState),
-                ) {
+                Column(modifier = Modifier.verticalScroll(scrollState).selectableGroup()) {
                     for (option in options) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(spacingMedium),
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clickable(
-                                        onClick =
-                                            dropUnlessResumed {
-                                                onOptionClicked(option)
-                                                onDismissRequest()
-                                            }
-                                    )
-                                    .padding(vertical = spacingSmall),
-                        ) {
-                            RadioButton(
-                                selected = option == currentSelection,
-                                onClick = null,
-                                colors =
-                                    RadioButtonDefaults.colors(
-                                        selectedColor = MaterialTheme.colorScheme.tertiaryFixed
-                                    ),
-                            )
-                            Text(
-                                text = getTemperatureUnit(option = option),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
+                        DialogOption(
+                            text = getTemperatureUnit(option = option),
+                            isSelected = option == currentSelection,
+                            onClick = {
+                                onOptionClicked(option)
+                                onDismissRequest()
+                            },
+                        )
                     }
                 }
             },
@@ -358,38 +346,16 @@ private fun ThemeDialog(
             title = { Text(text = stringResource(Res.string.pref_theme_choose)) },
             text = {
                 val scrollState = rememberScrollState()
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(spacingSmall),
-                    modifier = Modifier.verticalScroll(scrollState),
-                ) {
+                Column(modifier = Modifier.verticalScroll(scrollState).selectableGroup()) {
                     for (option in options) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(spacingMedium),
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clickable(
-                                        onClick =
-                                            dropUnlessResumed {
-                                                onOptionClicked(option)
-                                                onDismissRequest()
-                                            }
-                                    )
-                                    .padding(vertical = spacingSmall),
-                        ) {
-                            RadioButton(
-                                selected = option == currentSelection,
-                                onClick = null,
-                                colors =
-                                    RadioButtonDefaults.colors(
-                                        selectedColor = MaterialTheme.colorScheme.tertiaryFixed
-                                    ),
-                            )
-                            Text(
-                                text = getThemeName(option = option),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
+                        DialogOption(
+                            text = getThemeName(option = option),
+                            isSelected = option == currentSelection,
+                            onClick = {
+                                onOptionClicked(option)
+                                onDismissRequest()
+                            },
+                        )
                     }
                 }
             },
@@ -399,6 +365,34 @@ private fun ThemeDialog(
                     onClick = onDismissRequest,
                 )
             },
+        )
+    }
+}
+
+@Composable
+private fun DialogOption(text: String, isSelected: Boolean, onClick: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(spacingMedium),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier.fillMaxWidth()
+                .selectable(
+                    selected = isSelected,
+                    role = Role.RadioButton,
+                    onClick = dropUnlessResumed { onClick() },
+                )
+                .heightIn(min = 48.dp),
+    ) {
+        RadioButton(
+            selected = isSelected,
+            onClick = null,
+            colors =
+                RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.tertiaryFixed),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }

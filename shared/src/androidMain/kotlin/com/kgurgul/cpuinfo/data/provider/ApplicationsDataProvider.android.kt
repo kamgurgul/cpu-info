@@ -19,7 +19,6 @@ import android.content.ContentResolver
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import com.kgurgul.cpuinfo.domain.model.ExtendedApplicationData
 import java.io.File
 import org.koin.core.component.KoinComponent
@@ -44,13 +43,14 @@ actual class ApplicationsDataProvider actual constructor() :
                 }
             }
             .map {
+                val nativeLibs = getNativeLibs(it.applicationInfo?.nativeLibraryDir)
                 ExtendedApplicationData(
                     name = it.applicationInfo?.loadLabel(packageManager)?.toString() ?: "",
                     packageName = it.packageName,
                     versionName = it.versionName ?: "N/A",
-                    nativeLibs = getNativeLibs(it.applicationInfo?.nativeLibraryDir),
-                    hasNativeLibs = it.applicationInfo?.hasNativeLibs() ?: false,
-                    appIconUri = getAppIconUri(it.packageName),
+                    nativeLibs = nativeLibs,
+                    hasNativeLibs = nativeLibs.isNotEmpty(),
+                    appIconUri = getAppIconUri(it.packageName, it.applicationInfo?.icon ?: 0),
                 )
             }
     }
@@ -63,47 +63,19 @@ actual class ApplicationsDataProvider actual constructor() :
 
     actual override fun hasManualRefresh() = false
 
-    private fun ApplicationInfo.hasNativeLibs(): Boolean {
-        return if (nativeLibraryDir != null) {
-            val fileDir = File(nativeLibraryDir)
-            val list = fileDir.listFiles()
-            list != null && list.isNotEmpty()
-        } else {
-            false
-        }
-    }
-
-    private fun getAppIconUri(packageName: String): String {
+    private fun getAppIconUri(packageName: String, iconResourceId: Int): String {
         return Uri.Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
             .authority(packageName)
-            .path(getResourceId(packageName).toString())
+            .path(iconResourceId.toString())
             .build()
             .toString()
-    }
-
-    private fun getResourceId(packageName: String): Int {
-        return try {
-            val packageInfo =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    packageManager.getPackageInfo(
-                        packageName,
-                        PackageManager.PackageInfoFlags.of(0),
-                    )
-                } else {
-                    packageManager.getPackageInfo(packageName, 0)
-                }
-            packageInfo.applicationInfo?.icon ?: 0
-        } catch (e: PackageManager.NameNotFoundException) {
-            0
-        }
     }
 
     private fun getNativeLibs(nativeLibsDir: String?): List<String> {
         if (nativeLibsDir == null) {
             return emptyList()
         }
-        val nativeDirFile = File(nativeLibsDir)
-        return nativeDirFile.listFiles()?.map { it.name } ?: emptyList()
+        return File(nativeLibsDir).list()?.toList() ?: emptyList()
     }
 }
